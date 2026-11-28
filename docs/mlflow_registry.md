@@ -164,17 +164,7 @@ Created version '2' of model 'breast-cancer-classifier'.
 
 > Os dois componentes trabalham juntos: o Tracking fornece a origem e o histórico das execuções, enquanto o Registry organiza os modelos que poderão ser utilizados em ambientes posteriores.
 
-Após o registro e versionamento, o projeto seguirá para:
-
-1. Avaliação comparativa das versões.
-2. Inclusão de descrições e metadados adicionais.
-3. Definição de aliases, como `champion`, para identificar o modelo selecionado.
-4. Recuperação da versão escolhida para integração com FastAPI.
-5. Disponibilização do modelo por meio do endpoint `/predict`.
-
-A escolha do modelo não será feita exclusivamente pela acurácia. Serão considerados também F1 Macro, precisão, recall e desempenho individual das classes.
-
-Ao concluir esta etapa, os quatro modelos desenvolvidos no projeto estarão centralizados no `MLflow Model Registry, com versionamento e rastreabilidade até suas execuções originais. Isso estabelece a base para o gerenciamento do ciclo de vida do modelo e sua futura utilização no serviço de predição.
+Ao concluir esta etapa, os quatro modelos desenvolvidos no projeto estarão centralizados no `MLflow Model Registry`, com versionamento e rastreabilidade até suas execuções originais. Isso estabelece a base para o gerenciamento do ciclo de vida do modelo e sua futura utilização no serviço de predição.
 
 Conslte a documentação técnica aqui:
 

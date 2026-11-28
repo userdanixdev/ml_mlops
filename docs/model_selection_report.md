@@ -39,7 +39,7 @@ A ordenação utiliza critérios hierárquicos, sem ponderação ou combinação
 
 O candidato foi selecionado por apresentar o maior Recall Malignant entre os modelos avaliados. Os critérios subsequentes, F1 Macro e Accuracy, foram utilizados como desempate, conforme a ordem de prioridade definida.
 
-## Observações e limitações
+## Observações:
 
 - As métricas de teste foram recuperadas dos Runs registrados no MLflow Tracking.
 - CV F1 Macro está disponível somente para os modelos otimizados.

@@ -20,13 +20,6 @@ O Poetry permite organizar as dependências principais e as ferramentas de desen
 | Uvicorn | Servidor ASGI para execução da API |
 | Pydantic | Validação e estruturação dos dados de entrada |
 
-### Dependências de desenvolvimento
-
-| Biblioteca | Finalidade |
-|---|---|
-| HTTPX | Testes de requisições e endpoints da API |
-
-
 ### Comandos de instalação
 
 **Instalação das dependências principais:**
@@ -35,16 +28,7 @@ O Poetry permite organizar as dependências principais e as ferramentas de desen
 poetry add numpy pandas scikit-learn matplotlib seaborn mlflow fastapi "uvicorn[standard]" pydantic
 ```
 
-**Instalação das dependências de desenvolvimento:**
-
-```bash
-poetry add --group dev pytest httpx ruff
-```
-
 ### Considerações
 
 O Poetry mantém as configurações e versões das dependências nos arquivos `pyproject.toml` e `poetry.lock`, contribuindo para a organização e a reprodutibilidade do ambiente de desenvolvimento.
 
-* Acesse o repositório completo aqui:
-
-[github.com/userdanixdev/ml_mlops](https://github.com/userdanixdev/ml_mlops/tree/project_mlops){ .md-button }

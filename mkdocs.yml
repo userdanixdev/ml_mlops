@@ -39,21 +39,23 @@ nav:
   - 5. Registro & Rastreamento:
       - MLflow Model Tracking: mlflow_tracking.md
       - MLflow Model Registry: mlflow_registry.md
-      - Model Evaluation & Selection: mlflow_selection.md
+
+  - 6. Model Evaluation & Selection:
+      - Avaliação dos modelos: mlflow_selection.md
       - Relatório de avaliação: model_selection_report.md
 
-  - 6. Monitoramento:
+  - 7. Monitoramento:
       - Data Drift: data_drift.md
       - Métricas de produção: production_metrics.md
 
-  - 7. API de Inferência:
+  - 8. API de Inferência:
       - FastAPI: api.md
       - Endpoint de predição: prediction_endpoint.md
 
-  - 8. Containerização:
+  - 9. Containerização:
       - Docker: docker.md
 
-  - 9. Orquestração:
+  - 10. Orquestração:
       - Kubernetes: kubernetes.md
       - Deployment e Service: deployment.md
       - Escalabilidade: scalability.md

@@ -21,27 +21,8 @@ A proposta é utilizar esse problema para explorar as etapas de um fluxo MLOps, 
 
 **Observação:** este é um dataset educacional para experimentação com Machine Learning, não uma ferramenta para diagnóstico médico.
 
-## Preparação e Análise dos Dados
 
-**Utilizando o dataset o objetivo será preparar os dados para que possam ser utilizados no treinamento e na avaliação dos modelos de Machine Learning.**
-
-
-### 1.Obtenção dos dados
-   
-   Carregar o Breast Cancer Wisconsin diretamente pelo Scikit-learn e compreender sua estrutura.
-
-### 2.Análise exploratória 
-   
-   Investigar dimensões, tipos de dados, estatísticas descritivas e distribuição das classes.
-
-### 3.Limpeza dos dados
-   
-   Verificar se possuem valores ausentes, duplicidades e possíveis inconsistências.
-
-### 4.Pré-processamento
-   
-   Separar variáveis preditoras e variável-alvo, dividir os dados em treino e teste e aplicar normalização quando apropriado.
-
+![Fluxo](images/Preparação%20e%20Análise%20de%20Dados%20para%20Machine%20Learning.png)
 
 
    

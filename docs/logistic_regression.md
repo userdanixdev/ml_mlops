@@ -59,9 +59,3 @@ O modelo Logistic Regression apresentou um desempenho inicial satisfatório, alc
 
 Os resultados demonstram boa capacidade de classificação neste conjunto de teste. Entretanto, houve um caso maligno classificado incorretamente como benigno, o que merece atenção na análise das métricas.
 
-## 6. Próximas etapas
-
-1. Consolidar os resultados do Random Forest e da Regressão Logística.
-2. Comparar as métricas dos dois modelos.
-3. Otimizar os hiperparâmetros utilizando RandomizedSearchCV e HalvingGridSearchCV.
-4. Integrar o MLflow Tracking para registrar e comparar os experimentos.
