@@ -23,17 +23,6 @@ O diagrama abaixo representa o processo de transferência dos modelos do `Tracki
 
 ![Diagrama](images/mermaid-diagram.png)
 
-A implementação foi organizada dentro do pacote `tracking`, mantendo a separação de responsabilidades.
-
-| Arquivo | Responsabilidade |
-|---|---|
-| `mlflow_config.py` | Configuração do MLflow Tracking. |
-| `register_optimization.py` | Registro dos experimentos, métricas e modelos no Tracking. |
-| `register_models.py` | Registro e versionamento dos modelos no Model Registry. |
-| `.env` | Armazenamento local dos Run IDs. |
-| `.env.example` | Referência das variáveis necessárias para configurar o projeto. |
-
-> Para evitar deixar os identificadores das execuções fixados diretamente no código, os Run IDs foram transferidos para variáveis de ambiente.
 
 O arquivo `.env` contém os identificadores das quatro execuções:
 

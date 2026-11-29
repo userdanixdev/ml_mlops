@@ -1,0 +1,35 @@
+from mlops.monitoring.reference_data import prepare_reference_data
+from mlops.monitoring.simulate_data_drift import simulate_data_drift
+from mlops.monitoring.detect_data_drift import detect_data_drift
+from mlops.monitoring.detect_data_drift import generate_drift_report
+
+def main():
+    print("\n=== MONITORAMENTO DE DATA DRIFT ===")
+    print("\n[1] Preparação dos dados de referência")
+    reference_data = prepare_reference_data()
+
+    print("\nVerificação dos dados de referência")
+    print("-" * 40)
+    print(reference_data.head())
+    print("\nDimensões:", reference_data.shape)
+
+    print("\nSimulação de Data Drift")
+    current_data = simulate_data_drift()
+
+    print("\nVerificação dos dados simulados")
+    print("-" * 40)
+    print(current_data.head())
+    print("\nDimensões:", current_data.shape)
+
+    print("\nDetecção estatística de Data Drift")
+    drift_results = detect_data_drift()
+
+    print("\nResultados da detecção")
+    print("-" * 40)
+    print(drift_results)
+
+    print("\nGeração do relatório Markdown")
+    generate_drift_report(drift_results)
+
+if __name__ == "__main__":
+    main()
