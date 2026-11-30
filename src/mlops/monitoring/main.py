@@ -6,7 +6,7 @@ from mlops.monitoring.visualize_data_drift import visualize_data_drift
 
 def main():
     print("\n=== MONITORAMENTO DE DATA DRIFT ===")
-    print("\n[1] Preparação dos dados de referência")
+    print("\n Preparação dos dados de referência")
     reference_data = prepare_reference_data()
 
     print("\nVerificação dos dados de referência")
