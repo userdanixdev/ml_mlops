@@ -2,6 +2,7 @@ from mlops.monitoring.reference_data import prepare_reference_data
 from mlops.monitoring.simulate_data_drift import simulate_data_drift
 from mlops.monitoring.detect_data_drift import detect_data_drift
 from mlops.monitoring.detect_data_drift import generate_drift_report
+from mlops.monitoring.visualize_data_drift import visualize_data_drift
 
 def main():
     print("\n=== MONITORAMENTO DE DATA DRIFT ===")
@@ -30,6 +31,9 @@ def main():
 
     print("\nGeração do relatório Markdown")
     generate_drift_report(drift_results)
+
+    print("\n Visualização das features com Data Drift")
+    visualize_data_drift(drift_results)
 
 if __name__ == "__main__":
     main()
