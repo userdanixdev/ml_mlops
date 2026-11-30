@@ -38,6 +38,8 @@ Foram introduzidas alterações nas seguintes variáveis:
 
 > Sendo assim, o `simulate_data_drift.py` é responsável por gerar o conjunto de dados simulados. Essa abordagem permite validar o comportamento do detector diante de alterações previamente conhecidas.
 
+![comparison_data_drift](images/distribution_comparison_data_drift.png)
+
 ## Detecção estatística de Data Drift
 
 A identificação de alterações nas distribuições é realizada utilizando o teste estatístico **Kolmogorov-Smirnov (KS)**, disponibilizado pela biblioteca **SciPy** através da função `ks_2samp`.
@@ -80,6 +82,8 @@ Foi adotado o nível de significância de 0.05.
 | p-value >= 0.05 | Não foram encontradas evidências estatísticas suficientes de diferença entre as distribuições |
 
 O resultado do teste não determina, isoladamente, que o modelo perdeu desempenho. A identificação de Data Drift indica uma mudança na distribuição dos dados, que pode exigir investigação ou análises adicionais.
+
+![hitmap](images/drift_heatmap.png)
 
 A execução do monitoramento identificou evidências estatísticas de Data Drift em três das 30 features analisadas.
 

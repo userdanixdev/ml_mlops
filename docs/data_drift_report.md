@@ -9,6 +9,8 @@
 - Features sem drift detectado: 27
 - Nível de significância: 0.05
 
+![resumo_geral](images/drift_summary.png)
+
 ## Resultados da análise
 
 | feature                 |   statistic |     p_value | drift_detected   |
@@ -51,6 +53,8 @@ as distribuições dos dados de referência e dos dados simulados.
 
 Features com p-value inferior a 0.05 foram classificadas
 como apresentando evidência estatística de Data Drift.
+
+![ks_statistic](images/ks_statistics.png)
 
 Este resultado indica diferença estatística entre as distribuições,
 não necessariamente impacto prático ou degradação do modelo.
