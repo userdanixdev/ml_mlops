@@ -1,0 +1,31 @@
+feature,statistic,p_value,drift_detected
+mean radius,0.35824175824175825,2.50341607807901e-26,True
+mean texture,0.2615384615384615,4.378765074103651e-14,True
+mean perimeter,0.0,1.0,False
+mean area,0.22197802197802197,3.1162063041934435e-10,True
+mean smoothness,0.0,1.0,False
+mean compactness,0.0,1.0,False
+mean concavity,0.0,1.0,False
+mean concave points,0.0,1.0,False
+mean symmetry,0.0,1.0,False
+mean fractal dimension,0.0,1.0,False
+radius error,0.0,1.0,False
+texture error,0.0,1.0,False
+perimeter error,0.0,1.0,False
+area error,0.0,1.0,False
+smoothness error,0.0,1.0,False
+compactness error,0.0,1.0,False
+concavity error,0.0,1.0,False
+concave points error,0.0,1.0,False
+symmetry error,0.0,1.0,False
+fractal dimension error,0.0,1.0,False
+worst radius,0.0,1.0,False
+worst texture,0.0,1.0,False
+worst perimeter,0.0,1.0,False
+worst area,0.0,1.0,False
+worst smoothness,0.0,1.0,False
+worst compactness,0.0,1.0,False
+worst concavity,0.0,1.0,False
+worst concave points,0.0,1.0,False
+worst symmetry,0.0,1.0,False
+worst fractal dimension,0.0,1.0,False

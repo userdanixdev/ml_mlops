@@ -13,7 +13,7 @@ ARTIFACT_LOCATION = MLFLOW_DIR.as_uri()
 TRACKING_URI = "sqlite:///mlflow_project_cancer.db"
 
 # Nome do experimento
-EXPERIMENT_NAME = "Breast Cancer Wisconsin"
+EXPERIMENT_NAME = "Breast Cancer Wisconsin - Rebuild"
 
 
 def configure_mlflow():
