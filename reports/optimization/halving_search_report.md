@@ -13,15 +13,15 @@ por meio do algoritmo Successive Halving.
 
 ## 2. Melhores hiperparâmetros
 
-- **max_depth:** `20`
-- **max_features:** `sqrt`
+- **max_depth:** `10`
+- **max_features:** `log2`
 - **min_samples_leaf:** `1`
-- **min_samples_split:** `5`
+- **min_samples_split:** `2`
 - **n_estimators:** `500`
 
 ## 3. Resultado da otimização
 
-- **Melhor F1 Macro (Cross-validation):** 0.9464
+- **Melhor F1 Macro (Cross-validation):** 0.9382
 - **Acurácia no conjunto de teste:** 0.9561
 - **Quantidade de iterações:** 3
 

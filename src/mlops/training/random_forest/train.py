@@ -4,8 +4,8 @@ from sklearn.metrics import (
     classification_report,
     confusion_matrix
 )
-from utils.save_model import save_model
-from utils.save_metrics import save_metrics
+from mlops.utils.save_model import save_model
+from mlops.utils.save_metrics import save_metrics
 import pandas as pd
 
 

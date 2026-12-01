@@ -1,6 +1,6 @@
 # Model Evaluation & Selection
 
-**Data da avaliação:** 23/11/2026 23:07:44
+**Data da avaliação:** 30/11/2026 23:45:17
 
 ## Relatório Modelo de Seleção:
 
@@ -17,14 +17,14 @@ A ordenação utiliza critérios hierárquicos, sem ponderação ou combinação
 
 | Versão | Modelo | Accuracy | F1 Macro | Recall Malignant | CV F1 Macro |
 |---|---|---:|---:|---:|---:|
-| 1 | 2 | Logistic Regression Baseline | 0.9762 | 0.9812 | 0.9825 | nan |
-| 2 | 4 | HalvingGridSearchCV | 0.9286 | 0.9526 | 0.9561 | 0.9464 |
-| 3 | 3 | RandomizedSearchCV | 0.9286 | 0.9526 | 0.9561 | 0.9554 |
-| 4 | 1 | Random Forest Baseline | 0.9286 | 0.9435 | 0.9474 | nan |
+| 1 | 2 | Modelo desconhecido | 0.9762 | 0.9812 | 0.9825 | nan |
+| 2 | 4 | Modelo desconhecido | 0.9286 | 0.9526 | 0.9561 | 0.9464 |
+| 3 | 3 | Modelo desconhecido | 0.9286 | 0.9526 | 0.9561 | 0.9554 |
+| 4 | 1 | Modelo desconhecido | 0.9286 | 0.9435 | 0.9474 | nan |
 
-## Modelo selecionado
+## 4. Modelo selecionado
 
-**Modelo:** Logistic Regression Baseline
+**Modelo:** Modelo desconhecido
 
 **Versão no Registry:** 2
 
