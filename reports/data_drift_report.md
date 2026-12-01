@@ -1,6 +1,6 @@
 # Relatório de Data Drift
 
-**Data da execução:** 30/11/2026 22:21:23
+**Data da execução:** 01/12/2026 18:11:28
 
 ## Resumo
 

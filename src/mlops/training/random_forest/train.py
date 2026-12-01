@@ -16,10 +16,10 @@ def train_model(X_train,y_train):
         min_samples_split=2,
         min_samples_leaf=1,
         random_state=42,
-        n_jobs=1
+        n_jobs=-1
     )
     model.fit(X_train,y_train)
-    save_model(model,"model_2_logistic_regression")
+    save_model(model,"model_1_random_forest")
     return model
 
 def evaluate_model(model,X_test,y_test):

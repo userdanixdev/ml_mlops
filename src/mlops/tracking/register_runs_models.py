@@ -12,7 +12,7 @@ from mlops.tracking.mlflow_config import configure_mlflow
 
 # Diretório raiz do projeto
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-
+ENV_PATH = PROJECT_ROOT / ".env"
 MODELS_DIR = PROJECT_ROOT / "models"
 REPORTS_DIR = PROJECT_ROOT / "reports"
 OPTIMIZATION_DIR = REPORTS_DIR / "optimization"
@@ -23,6 +23,7 @@ METRICS_PATH = REPORTS_DIR / "model_metrics.csv"
 # Configuração dos modelos baseline
 BASELINE_MODELS = {
     "Random Forest Baseline": {
+        "env_var": "MLFLOW_RUN_RANDOM_FOREST",
         "model_name": "Random Forest",
         "model_path": MODELS_DIR / "model_1_random_forest.joblib",
         "params": {
@@ -35,13 +36,14 @@ BASELINE_MODELS = {
         },
     },
     "Logistic Regression Baseline": {
+        "env_var": "MLFLOW_RUN_LOGISTIC_REGRESSION",
         "model_name": "Logistic Regression",
         "model_path": MODELS_DIR / "model_2_logistic_regression.joblib",
         "params": {
             "scaler": "StandardScaler",
             "classifier": "LogisticRegression",
             "max_iter": 1000,
-            "random_state": 421,
+            "random_state": 42,
         },
     },
 }
@@ -50,6 +52,7 @@ BASELINE_MODELS = {
 # Configuração dos modelos otimizados
 OPTIMIZED_MODELS = {
     "RandomizedSearchCV": {
+        "env_var": "MLFLOW_RUN_RANDOMIZED_SEARCH",
         "model_name": "Random Forest Optimized",
         "model_path": MODELS_DIR / "model_3_random_forest_optimized.joblib",
         "results_path": OPTIMIZATION_DIR / "randomized_search_results.csv",
@@ -61,6 +64,7 @@ OPTIMIZED_MODELS = {
         ],
     },
     "HalvingGridSearchCV": {
+        "env_var": "MLFLOW_RUN_HALVING_SEARCH",
         "model_name": "Random Forest Halving Optimized",
         "model_path": MODELS_DIR / "model_4_random_forest_halving_optimized.joblib",
         "results_path": OPTIMIZATION_DIR / "halving_search_results.csv",
