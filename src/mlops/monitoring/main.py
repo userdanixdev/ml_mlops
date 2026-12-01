@@ -3,6 +3,7 @@ from mlops.monitoring.simulate_data_drift import simulate_data_drift
 from mlops.monitoring.detect_data_drift import detect_data_drift
 from mlops.monitoring.detect_data_drift import generate_drift_report
 from mlops.monitoring.visualize_data_drift import visualize_data_drift
+from mlops.tracking.track_data_drift import track_data_drift
 
 def main():
     print("\n=== MONITORAMENTO DE DATA DRIFT ===")
@@ -34,6 +35,16 @@ def main():
 
     print("\n Visualização das features com Data Drift")
     visualize_data_drift(drift_results)
+
+    print("\nRegistro do monitoramento no MLflow")
+    track_data_drift(
+        drift_results,
+        simulation_parameters={
+            "monitoring_type": "simulated",
+            "statistical_test": "ks_2samp",
+            "dataset": "Breast Cancer Wisconsin"
+        }
+    )
 
 if __name__ == "__main__":
     main()
