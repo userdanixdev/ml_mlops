@@ -1,6 +1,6 @@
 
 from pydantic import BaseModel, ConfigDict, FiniteFloat, create_model
-
+from datetime import datetime
 from mlops.data.load_dataset import load_dataset
 from mlops.preprocessing.pre_process import separate_features_target
 
@@ -34,6 +34,19 @@ PredictionInput = create_model(
 class PredictionOutput(BaseModel):
     """Define a estrutura da resposta da API."""
 
+    prediction: int
+    predicted_class: str
+    model_name: str
+    model_version: str
+
+class PredictionHistory(BaseModel):
+    """Representa um registro do histórico de previsões."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    input_data: dict[str, float]
     prediction: int
     predicted_class: str
     model_name: str

@@ -10,6 +10,7 @@ from mlflow import MlflowClient
 from mlops.api.schemas import (
     PredictionInput,
     PredictionOutput,
+    PredictionHistory,
     feature_names,
 )
 from mlops.tracking.mlflow_config import TRACKING_URI
@@ -118,6 +119,25 @@ def predict(data: PredictionInput, request: Request,db: Session = Depends(get_db
             status_code=500,
             detail="Erro durante a execução da previsão.",
         ) from error 
+
+@app.get("/predictions", response_model=list[PredictionHistory])
+def get_predictions(db: Session = Depends(get_db)):
+    """Retorna o histórico de previsões armazenadas no SQLite."""
+
+    try:
+        predictions = (
+            db.query(PredictionLog)
+            .order_by(PredictionLog.id.desc())
+            .all()
+        )
+
+        return predictions
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail="Erro ao consultar o histórico de previsões.",
+        ) from error    
     
 if __name__ == "__main__":
     import uvicorn

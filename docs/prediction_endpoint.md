@@ -1,15 +1,134 @@
-O principal endpoint implementado é:
+# API de Inferência com FastAPI 
 
-`POST /predict`
+Após a implementação das etapas de preparação dos dados, treinamento, otimização, registro e monitoramento dos modelos, o projeto avança para a disponibilização do modelo de Machine Learning por meio de uma API.
 
-O método **HTTP POST** é utilizado porque o cliente envia um conjunto de dados no corpo da requisição.
+Nesta etapa, foi desenvolvida uma API utilizando **FastAPI**, responsável por receber novas amostras, validar os dados, executar previsões com o modelo registrado no MLflow e retornar os resultados ao cliente.
 
-A entrada é composta pelas 30 características do conjunto Breast Cancer Wisconsin, incluindo atributos como exemplos reais:
+Além da disponibilização do modelo, foi implementado um mecanismo de persistência utilizando **SQLite e SQLAlchemy**, permitindo armazenar as características recebidas e os resultados das previsões. Também foi desenvolvido um endpoint para consultar o histórico de inferências.
 
-- `mean_radius`
-- `mean_texture`
-- `mean_perimeter`
-- `mean_area`
+> O objetivo é aproximar o projeto de uma aplicação de Machine Learning que possa ser disponibilizada e utilizada por outros sistemas.
+
+## FastAPI: disponibilização do modelo
+
+O **FastAPI** é um framework Python utilizado para desenvolver APIs, permitindo disponibilizar funcionalidades de uma aplicação por meio de endpoints **HTTP**.
+
+> Neste projeto, sua função é disponibilizar o modelo de classificação de tumores como um serviço de inferência.
+
+Com essa abordagem, outros sistemas podem enviar novas amostras à API sem precisar conhecer os detalhes internos do treinamento ou carregar diretamente os arquivos do modelo.
+
+A aplicação foi organizada no módulo `src/mlops/api/`, com os seguintes arquivos:
+
+```text
+src/
+└── mlops/
+    └── api/
+        ├── __init__.py
+        ├── main.py
+        ├── schemas.py
+        ├── database.py
+        ├── models.py
+        ├── init_db.py
+        └── check_db.py
+```
+
+Cada arquivo possui uma responsabilidade:
+
+- `main.py`: inicialização da API e definição dos endpoints.
+- `schemas.py`: definição e validação dos dados de entrada e saída.
+- `database.py`: configuração da conexão e gerenciamento das sessões SQLite.
+- `models.py`: definição das tabelas por meio do SQLAlchemy.
+- `init_db.py`: inicialização da estrutura do banco de dados.
+- `check_db.py`: consulta dos registros armazenados para verificação.
+
+## Validação dos dados com Pydantic
+
+O **Pydantic** é uma biblioteca **Python** utilizada para validar e estruturar dados, garantindo que as informações recebidas pela API estejam de acordo com os formatos esperados.
+
+> No projeto, foi utilizado para definir os dados de entrada e saída da inferência.
+
+### Schema de entrada
+
+O conjunto **Breast Cancer Wisconsin** possui 30 características utilizadas pelo modelo.
+
+Para evitar a necessidade de declarar manualmente cada campo, foi implementada uma geração dinâmica do schema com base nas colunas do próprio conjunto de dados.
+
+A função `get_feature_names()` recupera os nomes das características, enquanto `create_model()` constrói dinamicamente o modelo de validação.
+
+```python
+def get_feature_names():
+    data = load_dataset()
+    X, _ = separate_features_target(data)
+    return X.columns.tolist()
+
+
+feature_names = get_feature_names()
+
+fields = {
+    feature.replace(" ", "_"): (FiniteFloat, ...)
+    for feature in feature_names
+}
+
+PredictionInput = create_model(
+    "PredictionInput",
+    __config__=ConfigDict(extra="forbid"),
+    **fields
+)
+```
+
+Alguns recursos utilizados merecem destaque:
+
+- `create_model()`: cria uma classe Pydantic dinamicamente.
+- `FiniteFloat`: aceita valores numéricos finitos, incluindo inteiros e decimais, rejeitando valores como `NaN` e infinito.
+- `...`: indica que o campo é obrigatório.
+- `extra="forbid"`: impede o recebimento de campos não definidos no schema.
+
+> Os nomes das características são convertidos para `snake_case`, facilitando o envio dos dados por meio de JSON.
+
+
+### Schema de saída
+
+Para estruturar a resposta da inferência, foi criado o modelo `PredictionOutput`:
+
+```python
+class PredictionOutput(BaseModel):
+    prediction: int
+    predicted_class: str
+    model_name: str
+    model_version: str
+```
+
+A resposta contém a classificação numérica, a classe correspondente e a identificação do modelo utilizado.
+
+Também foi criado o schema `PredictionHistory`, responsável por estruturar os registros recuperados do banco de dados:
+
+```python
+class PredictionHistory(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    created_at: datetime
+    input_data: dict[str, float]
+    prediction: int
+    predicted_class: str
+    model_name: str
+    model_version: str
+```
+
+A configuração `from_attributes=True` permite que o Pydantic converta objetos do SQLAlchemy diretamente em respostas estruturadas.
+
+## Integração com MLflow Model Registry
+
+A API utiliza o modelo previamente registrado no MLflow Model Registry.
+
+Foi definido o nome do modelo e o alias `champion`, responsável por identificar a versão selecionada para utilização na inferência.
+
+```python
+MODEL_NAME = "breast-cancer-classifier"
+MODEL_ALIAS = "champion"
+MODEL_URI = f"models:/{MODEL_NAME}@{MODEL_ALIAS}"
+```
+
+> Essa integração permite que a API utilize o modelo registrado sem precisar carregar diretamente um arquivo local de treinamento.
 
 ### Gerenciamento do ciclo de vida com Lifespan
 
@@ -17,12 +136,10 @@ No arquivo `main.py`, foi utilizado o recurso `lifespan` do **FastAPI** para con
 
 Durante a inicialização (*startup*), a aplicação:
 
-1. Configura o endereço de conexão com o MLflow Tracking.
+1. Configura o endereço de conexão com o **MLflow Tracking.**
 2. Cria um cliente utilizando `MlflowClient`.
 3. Recupera a versão do modelo associada ao alias `champion`.
 4. Carrega o modelo registrado e disponibiliza o objeto em memória.
-
-O modelo permanece carregado durante o funcionamento da **API**, evitando uma nova consulta ao Registry a cada requisição.
 
 ```python
 @asynccontextmanager
@@ -33,13 +150,11 @@ async def lifespan(app: FastAPI):
 
     client = MlflowClient()
 
-    # Recupera a versão associada ao alias champion
     model_version = client.get_model_version_by_alias(
         MODEL_NAME,
         MODEL_ALIAS,
     )
 
-    # Carrega o modelo uma única vez
     app.state.model = mlflow.pyfunc.load_model(MODEL_URI)
     app.state.model_version = model_version.version
 
@@ -47,156 +162,131 @@ async def lifespan(app: FastAPI):
     print(f"Versão: {model_version.version}")
 
     yield
-
-
-app = FastAPI(
-    title="Breast Cancer Prediction API",
-    description="API para classificação de tumores utilizando Machine Learning.",
-    version="1.0.0",
-    lifespan=lifespan,
-)
 ```
 
-O recurso `yield` separa a etapa de inicialização da etapa de encerramento (*shutdown*), permitindo também adicionar procedimentos de finalização quando necessário.
+*O modelo permanece carregado durante o funcionamento da API, evitando uma nova consulta ao Registry a cada requisição. O objeto é disponibilizado por meio de `app.state`, permitindo que os endpoints acessem o modelo e sua versão.*
+
+> O recurso `yield` separa a etapa de inicialização da etapa de encerramento (*shutdown*), permitindo também adicionar procedimentos de finalização quando necessário.
+
+## Endpoint de inferência: POST /predict
+
+O principal endpoint implementado é:
+
+`POST /predict`
+
+O método **HTTP POST** é utilizado porque o cliente envia um conjunto de dados no corpo da requisição (*request body*).
+
+A entrada é composta pelas 30 características do conjunto Breast Cancer Wisconsin, incluindo atributos como:
+
+- `mean_radius`
+- `mean_texture`
+- `mean_perimeter`
+- `mean_area`
+
+> Todas as 30 características são obrigatórias para a execução da inferência.
 
 ### Processamento da requisição
 
 Quando uma requisição chega ao endpoint, o processamento ocorre da seguinte maneira:
 
-1. **Recebimento e validação:** o FastAPI recebe os dados e utiliza o `PredictionInput` para verificar os campos obrigatórios e os tipos numéricos.
+1. **Recebimento e validação:** o FastAPI recebe os dados e utiliza `PredictionInput` para verificar os campos obrigatórios e os tipos numéricos.
 2. **Conversão dos dados:** os valores recebidos são convertidos em um dicionário por meio de `model_dump()`.
 3. **Organização das características:** os nomes em formato `snake_case`, utilizados pela API, são convertidos novamente para os nomes originais das colunas do dataset.
 4. **Preparação do DataFrame:** os dados são organizados em um DataFrame do Pandas, preservando a ordem original das características.
 5. **Inferência:** o modelo carregado em memória executa `model.predict()` e retorna a classificação.
-6. **Interpretação:** o resultado numérico é associado à respectiva classe, conforme o mapeamento definido na aplicação.
-7. **Resposta:** o resultado é estruturado pelo `PredictionOutput` e retornado em formato JSON.
+6. **Interpretação:** o resultado numérico é associado à respectiva classe.
+7. **Persistência:** as características recebidas e os resultados da inferência são armazenados no SQLite.
+8. **Resposta:** o resultado é estruturado pelo `PredictionOutput` e retornado em formato JSON.
 
-**As classificações correspondem às categorias do conjunto de dados: maligno e benigno.**
+O mapeamento das classes utilizado na aplicação é:
 
-> Assim, a resposta também apresenta o nome e a versão do modelo utilizado, permitindo identificar qual versão do artefato realizou a previsão.
+```python
+CLASS_NAMES = {
+    0: "malignant",
+    1: "benign",
+}
+```
 
-O endpoint também possui tratamento de exceções para evitar que falhas durante a execução sejam retornadas sem controle. Erros relacionados aos valores processados podem resultar em uma resposta HTTP `400`, enquanto falhas inesperadas durante a inferência são tratadas como erros internos, com resposta HTTP `500`.
+*Assim, o resultado numérico é associado às categorias **maligno e benigno**, conforme a codificação do conjunto de dados. A resposta também apresenta o nome e a versão do modelo utilizado, permitindo identificar qual versão do artefato realizou a previsão.*
 
-> As validações realizadas pelo **Pydantic** também permitem que requisições com estrutura ou tipos incompatíveis sejam rejeitadas antes da execução da função de previsão.
+## Teste de inferência pelo Swagger
 
-O FastAPI disponibiliza automaticamente uma interface interativa por meio do Swagger UI. Essa documentação permite visualizar os endpoints, consultar os campos exigidos e enviar requisições para testar o funcionamento da API. No projeto, a aplicação é executada localmente por meio do Uvicorn:
+O **FastAPI** disponibiliza automaticamente uma interface interativa por meio do **Swagger UI.**
+
+Essa documentação permite visualizar os endpoints, consultar os campos exigidos e enviar requisições para testar o funcionamento da API.
+
+No projeto, a aplicação é executada localmente por meio do Uvicorn:
 
 ```powershell
 poetry run uvicorn mlops.api.main:app --reload --port 8001
 ```
+
 ![UI_Swagger](images/api_swagger.png)
 
-> O desenvolvimento e os testes da API serão realizados inicialmente em ambiente local, antes de avançar para a containerização e implantação.
+O **JSON** de entrada deve conter todas as 30 características. Após o envio, a API processa os dados, executa a previsão com o modelo registrado no **MLflow** e apresenta a resposta diretamente na interface.
 
-### Teste de inferência pelo Swagger
+O resultado retornado inclui:
 
-O JSON abaixo pode ser utilizado como exemplo de entrada na interface Swagger, no endpoint `POST /predict`.
+- Classificação numérica.
+- Classe prevista.
+- Nome do modelo.
+- Versão do modelo.
 
-```json
-{
-  "mean_radius": 17.99,
-  "mean_texture": 10.38,
-  "mean_perimeter": 122.8,
-  "mean_area": 1001.0,
-}
-```
-**Observação:** o exemplo contém uma amostra ilustrativa para fins de teste da API. Todas as 30 características são obrigatórias para a execução da inferência.
+Os testes realizados pelo **Swagger** confirmaram o funcionamento do endpoint, com respostas HTTP `200 OK`.
 
-Para realizar o teste, basta copiar o conteúdo completo, inseri-lo no campo **Request body** e clicar em **Execute**.
+> O desenvolvimento e os testes da API foram realizados inicialmente em ambiente local, antes de avançar para a containerização e implantação.
 
-Após o envio, a API processará as 30 características, executará a previsão com o modelo registrado no MLflow e apresentará a resposta diretamente na interface. 
+## Persistência de dados com SQLite e SQLAlchemy
 
-O resultado retornado incluirá a classificação prevista, o nome do modelo e sua respectiva versão.
+Após implementar o funcionamento da API de inferência, foi desenvolvido um mecanismo de persistência para armazenar os dados recebidos e os resultados das previsões.
 
-## Persistência e monitoramento
+Até então, as requisições enviadas ao endpoint `/predict` eram processadas pelo modelo e retornadas ao cliente em formato JSON, sem manter um histórico das operações.
 
-Persistência:
+**Com a integração do SQLite e SQLAlchemy, a aplicação passou a registrar as inferências realizadas.**
 
-    Criamos a tabela chamada `prediction_logs`:
+### Por que utilizar persistência?
 
-Ela terá:
-Informação	Finalidade
-id	Identificador único do registro
-created_at	Data e hora da requisição
-30 características	Valores recebidos pela API
-prediction	Resultado numérico
-predicted_class	Classe prevista
-model_name	Nome do modelo utilizado
-model_version	Versão responsável pela previsão
-
-Vamos utilizar SQLAlchemy, que permite trabalhar com bancos relacionais por meio de classes e objetos Python, sem precisar escrever manualmente todas as instruções SQL.
-
-O SQLite será responsável pelo armazenamento local, e o SQLAlchemy fará a comunicação entre nossa aplicação e o banco.
-
-Configurar a conexão com SQLite.
-Criar a estrutura da tabela prediction_logs.
-Integrar a gravação dos dados ao endpoint /predict.
-Testar pelo Swagger e verificar os registros no banco.
-Preparar a recuperação dos dados para o monitoramento de Data Drift.
-
-
-# Persistência de Dados com SQLite e SQLAlchemy
-
-Após implementar e testar o funcionamento da API de inferência com FastAPI, o projeto avança para uma nova etapa: a configuração de um mecanismo de persistência para armazenar os dados recebidos e os resultados das previsões.
-
-Até este momento, as requisições enviadas ao endpoint `/predict` são processadas pelo modelo e retornadas ao cliente em formato JSON. Entretanto, ainda não existe um mecanismo para manter um histórico dessas operações.
-
-Para preparar essa integração, foi configurada uma conexão com **SQLite**, utilizando **SQLAlchemy** como ferramenta de comunicação entre a aplicação Python e o banco de dados.
-
-## Por que utilizar persistência?
-
-A persistência permite armazenar informações geradas durante a execução da aplicação, mantendo um histórico que poderá ser consultado posteriormente.
-
-No contexto deste projeto, o armazenamento dos dados de inferência será importante para:
+A persistência permite armazenar informações geradas durante a execução da aplicação, mantendo um histórico que poderá ser consultado posteriormente. No contexto deste projeto, o armazenamento dos dados de inferência é importante para:
 
 - Manter um histórico das requisições recebidas pela API.
 - Registrar as características utilizadas em cada previsão.
 - Armazenar os resultados das classificações.
 - Identificar a versão do modelo responsável por cada previsão.
 - Disponibilizar dados para análises posteriores.
-- Alimentar futuras etapas de monitoramento de Data Drift.
+- Preparar informações para futuras etapas de monitoramento de Data Drift.
 
-Dessa forma, a API poderá evoluir de um serviço que apenas executa previsões para uma aplicação capaz de manter registros das suas operações.
-
-## Tecnologias utilizadas
+> Dessa forma, a **API** evolui de um serviço que apenas executa previsões para uma aplicação capaz de manter registros das suas operações.
 
 ### SQLite
 
-O SQLite é um sistema de gerenciamento de banco de dados relacional que armazena suas informações em um arquivo local.
+O **SQLite** é um sistema de gerenciamento de banco de dados relacional que armazena suas informações em um arquivo local.
 
 Sua utilização neste projeto foi escolhida pela simplicidade de configuração e pela possibilidade de manter os dados persistidos sem a necessidade de instalar ou administrar um servidor de banco de dados separado.
 
-Outra vantagem é permitir que a aplicação seja desenvolvida e testada localmente, mantendo uma estrutura que poderá ser adaptada futuramente para outras soluções de armazenamento.
-
 ### SQLAlchemy
 
-O SQLAlchemy é uma biblioteca Python utilizada para trabalhar com bancos de dados relacionais.
+O **SQLAlchemy** é uma biblioteca **Python** utilizada para trabalhar com bancos de dados relacionais. Ele oferece recursos para estabelecer conexões, gerenciar sessões e mapear estruturas Python para tabelas do banco de dados.
 
-Ele oferece recursos para estabelecer conexões, gerenciar sessões e mapear estruturas Python para tabelas do banco de dados.
+Neste projeto, foi utilizado para organizar a comunicação entre o **FastAPI** e o **SQLite** por meio do mapeamento objeto-relacional **(ORM).**
 
-Neste projeto, será utilizado para organizar a comunicação entre o FastAPI e o SQLite, evitando que toda a interação com o banco precise ser realizada por instruções SQL escritas manualmente.
+> Com o ORM, as tabelas podem ser representadas por classes Python, permitindo realizar operações de inserção e consulta sem escrever manualmente todas as instruções SQL.
 
-## Organização da conexão
+### Separação entre o banco do MLflow e o banco da API
 
-Para manter a configuração do banco separada da lógica de inferência, foi criado o arquivo `database.py` dentro do módulo da API.
+O projeto utiliza dois bancos de dados com responsabilidades distintas:
 
-A estrutura atual é:
+| Banco | Responsabilidade |
+|---|---|
+| `mlflow_project_cancer.db` | Armazenar informações de experimentos, execuções e gerenciamento dos modelos pelo MLflow. |
+| `api_predictions.db` | Armazenar as requisições e os resultados das previsões realizadas pela API. |
 
-```text
-src/
-└── mlops/
-    └── api/
-        ├── __init__.py
-        ├── main.py
-        ├── schemas.py
-        └── database.py
-```
+O **MLflow** gerencia internamente a comunicação com seu banco de dados, utilizando **SQLAlchemy** em sua implementação.
 
-O arquivo `database.py` concentra as configurações necessárias para disponibilizar a conexão e as sessões do banco de dados.
+Já na **API** o **SQLAlchemy** foi configurado diretamente para controlar a conexão, as sessões e as tabelas operacionais.
 
-### Definição do caminho do banco
+Essa separação mantém independentes os dados de experimentação e gerenciamento dos modelos e os registros operacionais gerados pela aplicação.
 
-O caminho do arquivo SQLite é definido utilizando a biblioteca `pathlib`, permitindo localizar o diretório raiz do projeto e criar automaticamente a pasta destinada ao armazenamento.
+Para manter a configuração do banco separada da lógica de inferência, foi criado o arquivo `database.py`. O caminho do banco é definido utilizando a biblioteca `pathlib`, permitindo localizar o diretório raiz do projeto e criar automaticamente a pasta destinada ao armazenamento.
 
 O banco foi configurado no seguinte caminho:
 
@@ -206,117 +296,177 @@ data/
     └── api_predictions.db
 ```
 
-Foi escolhido um banco separado daquele utilizado pelo MLflow.
-
-Essa separação mantém independentes os dados de experimentação e gerenciamento dos modelos e os registros operacionais gerados pela API.
-
-### Criação do Engine
-
-O `create_engine()` é utilizado para configurar a conexão com o banco de dados.
-
-No caso do SQLite, também foi utilizado:
+O `create_engine()` é utilizado para configurar a conexão com o banco de dados. No caso do SQLite, também foi utilizado:
 
 `check_same_thread=False`
 
-Essa configuração permite que a conexão seja utilizada em diferentes threads, conforme necessário na integração com o FastAPI.
+> Essa configuração permite que a conexão seja utilizada em diferentes threads, conforme necessário na integração com o FastAPI.
 
-### Gerenciamento de sessões
-
-O `sessionmaker()` é utilizado para criar uma fábrica de sessões do banco de dados.
-
-As sessões serão responsáveis por executar operações como inserção, consulta, atualização e exclusão de registros.
+O `sessionmaker()` é utilizado para criar uma fábrica de sessões do banco de dados. As sessões são responsáveis por executar operações como inserção, consulta, atualização e exclusão de registros.
 
 Também foram configuradas as opções:
 
 - `autocommit=False`: evita confirmar automaticamente as operações.
 - `autoflush=False`: evita enviar automaticamente alterações pendentes ao banco antes das operações de consulta.
 
-### Base declarativa
+A classe `Base`, criada por meio de `declarative_base()`, é utilizada como base para definir as estruturas das tabelas utilizando o mapeamento objeto-relacional do SQLAlchemy.
 
-A classe `Base`, criada por meio de `declarative_base()`, será utilizada como base para definir as estruturas das tabelas utilizando o mapeamento objeto-relacional do SQLAlchemy.
+**Isso permite representar as tabelas do banco por meio de classes Python.**
 
-Isso permitirá representar as tabelas do banco por meio de classes Python.
+Também foi criada a função `get_db()`, responsável por disponibilizar uma sessão do banco de dados. A função utiliza `yield` para entregar a sessão ao componente que precisar realizar operações e, ao final, executa `db.close()` para garantir o fechamento do recurso.
 
-### Função get_db()
+> Esse mecanismo foi integrado ao sistema de injeção de dependências do FastAPI por meio de `Depends(get_db)`.
 
-Também foi criada a função `get_db()`, responsável por disponibilizar uma sessão do banco de dados.
+## Criação da tabela prediction_logs
 
-A função utiliza `yield` para entregar a sessão ao componente que precisar realizar operações e, ao final, executa `db.close()` para garantir o fechamento do recurso.
+Para armazenar o histórico das previsões, foi criada a tabela `prediction_logs`, definida no arquivo `models.py`.
 
-Esse mecanismo poderá ser integrado ao sistema de injeção de dependências do FastAPI.
+A estrutura é representada pela classe `PredictionLog`, que herda da classe declarativa `Base`.
 
-## Teste da conexão
+Os campos definidos foram:
 
-Após a configuração, foi executado um teste para verificar se a aplicação conseguia estabelecer uma conexão com o SQLite.
+| Campo | Tipo / finalidade |
+|---|---|
+| `id` | Identificador único do registro. |
+| `created_at` | Data e hora da previsão. |
+| `input_data` | As 30 características recebidas, armazenadas em JSON. |
+| `prediction` | Resultado numérico da classificação. |
+| `predicted_class` | Classe prevista. |
+| `model_name` | Nome do modelo utilizado. |
+| `model_version` | Versão responsável pela previsão. |
 
-O comando utilizado foi:
+As 30 características foram agrupadas no campo `input_data`, utilizando o tipo `JSON` do **SQLAlchemy**, em vez de criar uma coluna independente para cada característica.
+
+**Essa decisão mantém a estrutura da tabela mais simples, preservando todos os valores recebidos pela API.**
+
+A inicialização é realizada pelo seguinte comando:
 
 ```powershell
-poetry run python -c "from mlops.api.database import engine; connection = engine.connect(); print('Conexão SQLite estabelecida com sucesso!'); connection.close()"
+poetry run python -m mlops.api.init_db
 ```
 
-O resultado esperado é:
+Após criar a tabela, a sessão do banco foi integrada ao endpoint de inferência. O **FastAPI** disponibiliza a sessão por meio de:
+
+```python
+db: Session = Depends(get_db)
+```
+
+Após a execução bem-sucedida da previsão, é criado um objeto `PredictionLog` com as informações recebidas e o resultado produzido pelo modelo.
+
+```python
+log = PredictionLog(
+    input_data=payload,
+    prediction=prediction,
+    predicted_class=CLASS_NAMES[prediction],
+    model_name=MODEL_NAME,
+    model_version=str(request.app.state.model_version),
+)
+
+db.add(log)
+db.commit()
+```
+
+Nesse processo:
+
+- `PredictionLog()` cria o objeto que representa o registro.
+- `db.add(log)` adiciona o registro à sessão.
+- `db.commit()` confirma a transação e grava as informações no SQLite.
+
+A resposta ao cliente é retornada após a confirmação da persistência.
+Caso ocorra uma falha durante a operação, `db.rollback()` desfaz as alterações pendentes.
+
+## Teste da persistência
+
+Após a integração, foram realizadas requisições pelo **Swagger** utilizando o endpoint `POST /predict`. As requisições retornaram HTTP `200 OK`, indicando que a API executou as previsões e respondeu corretamente.
+
+Para verificar se os dados foram efetivamente armazenados, foi criado o arquivo `check_db.py`, responsável por consultar a tabela `prediction_logs`.
+
+A consulta pode ser executada pelo terminal:
+
+```powershell
+poetry run python -m mlops.api.check_db
+```
+
+O teste realizado retorna:
 
 ```text
-Conexão SQLite estabelecida com sucesso!
+Total de previsões registradas: 3
+--------------------------------------------------
+ID: 3
+Data: 2026-12-03 21:51:13.399973
+Classe prevista: malignant
+Modelo: breast-cancer-classifier
+Versão: 2
+--------------------------------------------------
+ID: 2
+Data: 2026-12-03 21:51:09.625798
+Classe prevista: malignant
+Modelo: breast-cancer-classifier
+Versão: 2
+--------------------------------------------------
+ID: 1
+Data: 2026-12-03 21:50:14.638490
+Classe prevista: malignant
+Modelo: breast-cancer-classifier
+Versão: 2
 ```
 
-O teste confirma que o SQLAlchemy consegue estabelecer a conexão com o banco de dados configurado.
+O resultado confirmou que as três requisições realizadas foram armazenadas corretamente. Dessa forma, foi validada a integração entre **FastAPI, SQLAlchemy e SQLite.**
 
-## Controle de versionamento
+## Consulta do histórico: GET /predictions
 
-Como o arquivo SQLite será gerado e atualizado durante a execução da aplicação, ele não deve ser enviado ao repositório Git.
+Além de armazenar as previsões, foi desenvolvido um segundo endpoint para recuperar os registros diretamente pela API.
 
-Para isso, foi acrescentada a seguinte regra ao `.gitignore`:
+O endpoint implementado é:
 
-```gitignore
-data/api/*.db
-```
+`GET /predictions`
 
-Dessa maneira, os arquivos de banco de dados gerados localmente permanecem fora do versionamento do projeto.
+Sua função é consultar a tabela `prediction_logs` e retornar o histórico de inferências em formato **JSON**. A consulta utiliza o modelo `PredictionLog` do **SQLAlchemy** e o schema `PredictionHistory` do Pydantic para estruturar a resposta. 
 
-## Próximas etapas
+![get_predicitons](images/get_predictions.png)
 
-A configuração da conexão representa a preparação da infraestrutura de persistência. As próximas atividades serão:
+O processamento da consulta ocorre da seguinte maneira:
 
-1. Criar a tabela responsável por armazenar os registros das previsões.
-2. Definir os campos para as 30 características, os resultados, a identificação do modelo e a data da requisição.
-3. Integrar a sessão SQLite ao endpoint `/predict`.
-4. Registrar as entradas e previsões após a execução bem-sucedida da inferência.
-5. Recuperar os dados armazenados para futuras análises de Data Drift.
+1. O FastAPI disponibiliza uma sessão do banco por meio de `Depends(get_db)`.
+2. O SQLAlchemy consulta a tabela `prediction_logs`.
+3. A consulta organiza os registros do mais recente para o mais antigo.
+4. O resultado é retornado como uma lista.
+5. O Pydantic valida e estrutura os objetos para a resposta JSON.
+
+A consulta foi realizada por meio do endpoint `GET /predictions`.
+
+O retorno apresentou os três registros armazenados anteriormente, incluindo:
+
+- Identificador da previsão.
+- Data e hora do registro.
+- As 30 características recebidas.
+- Resultado numérico.
+- Classe prevista.
+- Nome do modelo.
+- Versão utilizada.
+
+**O teste confirmou que os dados persistidos podem ser recuperados diretamente pela API, sem necessidade de consultar o banco manualmente.**
 
 ## Considerações
 
-A configuração do SQLite com SQLAlchemy estabelece a base necessária para introduzir persistência na API de inferência.
+A implementação da API de inferência e da persistência representa uma evolução importante no projeto **MLOps.**
 
-A separação entre o banco de experimentação do MLflow e o banco operacional da API também contribui para uma organização mais clara dos componentes do projeto.
+Com a utilização do **FastAPI, Pydantic e MLflow Model Registry**, a aplicação passou a receber novas amostras, validar os dados, executar previsões e identificar a versão do modelo utilizado.
 
-Nesta etapa, foram configurados o caminho do banco, o mecanismo de conexão, o gerenciamento de sessões e a base para definição das tabelas.
+A integração com **SQLite** e **SQLAlchemy** acrescentou a capacidade de registrar e consultar o histórico das inferências, mantendo as características recebidas, os resultados e a identificação do modelo responsável por cada previsão.
 
-A criação da estrutura de armazenamento e sua integração ao fluxo de inferência permanecem como próximas atividades de desenvolvimento.
+Até esta etapa, foram implementadas e testadas as seguintes funcionalidades:
 
-Com essa preparação, o projeto começa a incorporar uma característica importante de aplicações MLOps: a capacidade de manter registros das operações realizadas pelo modelo após sua disponibilização.
+- Disponibilização do modelo registrado no MLflow por meio do FastAPI.
+- Validação dinâmica das 30 características com Pydantic.
+- Carregamento do modelo durante a inicialização da aplicação.
+- Execução de inferências pelo endpoint `POST /predict`.
+- Persistência das entradas e previsões no SQLite.
+- Consulta dos registros pelo endpoint `GET /predictions`.
+- Identificação do nome e da versão do modelo em cada registro.
 
+A persistência também prepara a aplicação para futuras análises de Data Drift, pois os dados recebidos pela API passam a ser armazenados e poderão ser utilizados como fonte de dados para monitoramento.
 
+A próxima etapa será a **containerização da aplicação utilizando Docker**, preparando o ambiente para uma implantação mais consistente e reproduzível.
 
-A implementação atual já contempla o recebimento dos dados, a execução da inferência e o retorno estruturado das previsões.
-
-Uma próxima evolução será integrar a API a um banco de dados SQLite para armazenar as características recebidas e os resultados das classificações.
-
-Essa persistência permitirá manter um histórico das requisições e utilizar os dados coletados em análises posteriores de Data Drift.
-
-A proposta inicial é utilizar SQLite no ambiente local, mantendo a possibilidade de evolução para uma solução de banco de dados gerenciada em nuvem durante a implantação.
-
-É importante destacar que essa integração com o banco de dados ainda faz parte das próximas etapas de desenvolvimento.
-
-## Considerações
-
-A disponibilização do modelo por meio de uma API representa uma etapa importante no ciclo de vida de um projeto MLOps.
-
-Com a implementação do FastAPI, Pydantic e MLflow Model Registry, o projeto já possui uma estrutura capaz de receber novas amostras, validar os dados, executar previsões e identificar a versão do modelo utilizado.
-
-A geração dinâmica dos schemas também contribui para reduzir a duplicação de código e manter a estrutura de entrada alinhada às características do conjunto de dados.
-
-As próximas etapas contemplarão a persistência das requisições em banco de dados, a integração com o monitoramento de Data Drift e a preparação da aplicação para implantação utilizando Docker e Kubernetes.
-
-Dessa forma, o projeto evolui do treinamento e gerenciamento de modelos para sua disponibilização como serviço, aproximando-se de uma arquitetura de Machine Learning em ambiente de produção.
+Posteriormente, o projeto avançará para a orquestração com Kubernetes, dando continuidade à construção de uma arquitetura MLOps.
