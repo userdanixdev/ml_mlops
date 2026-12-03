@@ -14,6 +14,12 @@ from mlops.api.schemas import (
 )
 from mlops.tracking.mlflow_config import TRACKING_URI
 
+from fastapi import Depends
+from sqlalchemy.orm import Session
+
+from mlops.api.database import get_db
+from mlops.api.models import PredictionLog
+
 
 MODEL_NAME = "breast-cancer-classifier"
 MODEL_ALIAS = "champion"
@@ -58,7 +64,7 @@ app = FastAPI(
 
 
 @app.post("/predict", response_model=PredictionOutput)
-def predict(data: PredictionInput, request: Request):
+def predict(data: PredictionInput, request: Request,db: Session = Depends(get_db),):
     """Recebe características e retorna a previsão do modelo."""
 
     try:
@@ -82,26 +88,37 @@ def predict(data: PredictionInput, request: Request):
 
         if prediction not in CLASS_NAMES:
             raise ValueError(f"Classe de previsão inesperada: {prediction}")
-
+        log = PredictionLog(
+                    input_data=payload,
+                    prediction=prediction,
+                    predicted_class=CLASS_NAMES[prediction],
+                    model_name=MODEL_NAME,
+                    model_version=str(request.app.state.model_version),
+         )
+        
+        db.add(log)
+        db.commit()
+        # Retorna a resposta após a persistência
         return PredictionOutput(
             prediction=prediction,
             predicted_class=CLASS_NAMES[prediction],
             model_name=MODEL_NAME,
             model_version=str(request.app.state.model_version),
         )
-
     except ValueError as error:
+        db.rollback()
         raise HTTPException(
             status_code=400,
             detail=str(error),
         ) from error
 
     except Exception as error:
+        db.rollback()
         raise HTTPException(
             status_code=500,
             detail="Erro durante a execução da previsão.",
-        ) from error
-
+        ) from error 
+    
 if __name__ == "__main__":
     import uvicorn
 

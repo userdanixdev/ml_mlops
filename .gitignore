@@ -90,3 +90,4 @@ htmlcov/
 *.tmp
 *.bak
 *.swp
+data/api/*.db
