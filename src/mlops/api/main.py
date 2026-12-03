@@ -1,50 +1,113 @@
 
-from pydantic import BaseModel, ConfigDict, Field
+from contextlib import asynccontextmanager
+
+import mlflow
+import pandas as pd
+
+from fastapi import FastAPI, HTTPException, Request
+from mlflow import MlflowClient
+
+from mlops.api.schemas import (
+    PredictionInput,
+    PredictionOutput,
+    feature_names,
+)
+from mlops.tracking.mlflow_config import TRACKING_URI
 
 
-class PredictionInput(BaseModel):
-    """Schema de entrada para as 30 características do modelo."""
+MODEL_NAME = "breast-cancer-classifier"
+MODEL_ALIAS = "champion"
+MODEL_URI = f"models:/{MODEL_NAME}@{MODEL_ALIAS}"
 
-    model_config = ConfigDict(extra="forbid")
-
-    mean_radius: float = Field(gt=0)
-    mean_texture: float = Field(gt=0)
-    mean_perimeter: float = Field(gt=0)
-    mean_area: float = Field(gt=0)
-    mean_smoothness: float = Field(gt=0)
-    mean_compactness: float = Field(gt=0)
-    mean_concavity: float = Field(ge=0)
-    mean_concave_points: float = Field(ge=0)
-    mean_symmetry: float = Field(gt=0)
-    mean_fractal_dimension: float = Field(gt=0)
-
-    radius_error: float = Field(ge=0)
-    texture_error: float = Field(ge=0)
-    perimeter_error: float = Field(ge=0)
-    area_error: float = Field(ge=0)
-    smoothness_error: float = Field(ge=0)
-    compactness_error: float = Field(ge=0)
-    concavity_error: float = Field(ge=0)
-    concave_points_error: float = Field(ge=0)
-    symmetry_error: float = Field(ge=0)
-    fractal_dimension_error: float = Field(ge=0)
-
-    worst_radius: float = Field(gt=0)
-    worst_texture: float = Field(gt=0)
-    worst_perimeter: float = Field(gt=0)
-    worst_area: float = Field(gt=0)
-    worst_smoothness: float = Field(gt=0)
-    worst_compactness: float = Field(gt=0)
-    worst_concavity: float = Field(ge=0)
-    worst_concave_points: float = Field(ge=0)
-    worst_symmetry: float = Field(gt=0)
-    worst_fractal_dimension: float = Field(gt=0)
+CLASS_NAMES = {
+    0: "malignant",
+    1: "benign",
+}
 
 
-class PredictionOutput(BaseModel):
-    """Schema de resposta da API."""
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Carrega o modelo registrado antes de iniciar a API."""
 
-    prediction: int
-    predicted_class: str
-    model_name: str
-    model_version: str
+    mlflow.set_tracking_uri(TRACKING_URI)
+
+    client = MlflowClient()
+
+    # Recupera a versão associada ao alias champion
+    model_version = client.get_model_version_by_alias(
+        MODEL_NAME,
+        MODEL_ALIAS,
+    )
+
+    # Carrega o modelo uma única vez
+    app.state.model = mlflow.pyfunc.load_model(MODEL_URI)
+    app.state.model_version = model_version.version
+
+    print(f"Modelo carregado: {MODEL_NAME}")
+    print(f"Versão: {model_version.version}")
+
+    yield
+
+
+app = FastAPI(
+    title="Breast Cancer Prediction API",
+    description="API para classificação de tumores utilizando Machine Learning.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.post("/predict", response_model=PredictionOutput)
+def predict(data: PredictionInput, request: Request):
+    """Recebe características e retorna a previsão do modelo."""
+
+    try:
+        # Converte os campos recebidos para os nomes originais do dataset
+        payload = data.model_dump()
+
+        ordered_data = {
+            feature: payload[feature.replace(" ", "_")]
+            for feature in feature_names
+        }
+
+        # Cria o DataFrame na ordem esperada pelo modelo
+        input_data = pd.DataFrame(
+            [ordered_data],
+            columns=feature_names,
+        )
+
+        # Executa a previsão
+        model = request.app.state.model
+        prediction = int(model.predict(input_data)[0])
+
+        if prediction not in CLASS_NAMES:
+            raise ValueError(f"Classe de previsão inesperada: {prediction}")
+
+        return PredictionOutput(
+            prediction=prediction,
+            predicted_class=CLASS_NAMES[prediction],
+            model_name=MODEL_NAME,
+            model_version=str(request.app.state.model_version),
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        ) from error
+
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail="Erro durante a execução da previsão.",
+        ) from error
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "mlops.api.main:app",
+        host="127.0.0.1",
+        port=8001,
+        reload=True
+    )
