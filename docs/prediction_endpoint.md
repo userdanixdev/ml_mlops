@@ -8,7 +8,7 @@ Além da disponibilização do modelo, foi implementado um mecanismo de persist�
 
 > O objetivo é aproximar o projeto de uma aplicação de Machine Learning que possa ser disponibilizada e utilizada por outros sistemas.
 
-## FastAPI: disponibilização do modelo
+## FastAPI
 
 O **FastAPI** é um framework Python utilizado para desenvolver APIs, permitindo disponibilizar funcionalidades de uma aplicação por meio de endpoints **HTTP**.
 
