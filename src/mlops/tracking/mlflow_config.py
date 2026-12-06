@@ -1,17 +1,26 @@
 import mlflow
 from pathlib import Path
+import os
 
 # Diretório raiz do projeto (ml_mlops)
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # Diretório de armazenamento dos artefatos
-MLFLOW_DIR = PROJECT_ROOT / "mlruns"
+MLFLOW_DIR = Path(
+    os.getenv(
+        "MLFLOW_ARTIFACTS_DIR",
+        str(PROJECT_ROOT / "mlruns")
+    )
+)
 MLFLOW_DIR.mkdir(parents=True, exist_ok=True)
 ARTIFACT_LOCATION = MLFLOW_DIR.as_uri()
 
 # Banco SQLite na raiz do projeto
 DB_PATH = PROJECT_ROOT / "mlflow_project_cancer.db"
-TRACKING_URI = f"sqlite:///{DB_PATH.as_posix()}"
+TRACKING_URI = os.getenv(
+    "MLFLOW_TRACKING_URI",
+    f"sqlite:///{DB_PATH.as_posix()}"
+)
 
 # Nome do experimento
 EXPERIMENT_NAME = "Breast Cancer Wisconsin "

@@ -1,4 +1,3 @@
-
 from contextlib import asynccontextmanager
 
 import mlflow
@@ -18,7 +17,7 @@ from mlops.tracking.mlflow_config import TRACKING_URI
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from mlops.api.database import get_db
+from mlops.api.database import Base, engine, get_db
 from mlops.api.models import PredictionLog
 
 
@@ -34,8 +33,10 @@ CLASS_NAMES = {
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Carrega o modelo registrado antes de iniciar a API."""
+    """Inicializa o banco e carrega o modelo antes de iniciar a API."""
 
+    # Inicializa as tabelas do SQlite
+    Base.metadata.create_all(bind=engine)
     mlflow.set_tracking_uri(TRACKING_URI)
 
     client = MlflowClient()

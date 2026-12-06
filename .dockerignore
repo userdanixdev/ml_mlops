@@ -1,0 +1,28 @@
+
+# Ambiente virtual e configurações locais
+.venv/
+.env
+.env.*
+
+# Git
+.git/
+.gitignore
+
+# Cache Python
+__pycache__/
+*.py[cod]
+
+# Ferramentas de desenvolvimento
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Documentação
+site/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
