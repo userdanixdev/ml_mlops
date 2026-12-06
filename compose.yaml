@@ -1,29 +1,38 @@
 
 services:
-
   mlflow:
     build:
       context: .
       dockerfile: Dockerfile.mlflow
     container_name: mlflow-server
-    ports:
-      - "5000:5000"
-    volumes:
-      - ./mlflow_project_cancer.db:/mlflow/mlflow_project_cancer.db
-      - ./mlruns:/mlflow/mlruns
     command: >
       mlflow server
       --backend-store-uri sqlite:////mlflow/mlflow_project_cancer.db
       --artifacts-destination /mlflow/mlruns
       --host 0.0.0.0
       --port 5000
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./migration/data/mlflow_project_cancer.db:/mlflow/mlflow_project_cancer.db
+      - ./migration/data/mlruns:/mlflow/mlruns
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     restart: unless-stopped
 
   api:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: breast-cancer-api
+    container_name: mlops-api
     ports:
       - "8001:8000"
     environment:
@@ -31,8 +40,9 @@ services:
       MLFLOW_ARTIFACTS_DIR: /mlflow/mlruns
       DATABASE_PATH: /app/data/api/api_predictions.db
     volumes:
+      - ./migration/data/mlruns:/mlflow/mlruns
       - ./data/api:/app/data/api
-      - ./mlruns:/mlflow/mlruns
     depends_on:
-      - mlflow
+      mlflow:
+        condition: service_healthy
     restart: unless-stopped
