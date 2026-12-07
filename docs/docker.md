@@ -404,12 +404,7 @@ ml_mlops-api:latest
 ml_mlops-mlflow:latest
 ```
 
-Tamanhos aproximados observados durante a construção:
-
-| Imagem | Tamanho de conteúdo |
-|---|---:|
-| API | 694 MB |
-| MLflow | 692 MB |
+![Images](images/ui_docker_desk_images.png)
 
 > O tamanho apresentado pelo armazenamento do Docker Desktop foi aproximadamente 2,08 GB para cada imagem. Esses valores podem variar conforme a versão das dependências, camadas armazenadas e o ambiente Docker.
 
@@ -442,6 +437,8 @@ NAME            IMAGE             SERVICE   STATUS
 mlflow-server   ml_mlops-mlflow   mlflow    Up (healthy)
 mlops-api       ml_mlops-api      api       Up
 ```
+
+![conteiner_up](images/ui_conteiner_up.png)
 
 > O MLflow apresentou o estado `healthy`, indicando que seu healthcheck estava funcionando. A API apresentou o estado `Up`, indicando que o container estava em execução. A API não possuía um healthcheck próprio configurado nessa etapa. Portanto, `Up` não deve ser interpretado como uma verificação completa de saúde da aplicação. 
 
