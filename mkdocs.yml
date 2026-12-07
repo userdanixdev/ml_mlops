@@ -52,7 +52,10 @@ nav:
       - Endpoint de predição: prediction_endpoint.md
 
   - 9. Containerização:
+      - Overview: overview.md
       - Docker: docker.md
+      - Docker Compose: docker_compose.md
+      - Arquitetura: arquitetura.md
 
   - 10. Orquestração:
       - Kubernetes: kubernetes.md
