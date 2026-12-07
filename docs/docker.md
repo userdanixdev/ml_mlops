@@ -84,22 +84,14 @@ Arquivo: `Dockerfile`
 
 ```dockerfile
 FROM python:3.13-slim
-
 WORKDIR /app
-
 RUN pip install --no-cache-dir poetry
-
 COPY pyproject.toml poetry.lock ./
-
 RUN poetry config virtualenvs.create false \
     && poetry install --only main --no-root --no-interaction --no-ansi
-
 COPY src/ ./src/
-
 ENV PYTHONPATH=/app/src
-
 EXPOSE 8000
-
 CMD ["uvicorn", "mlops.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
@@ -123,22 +115,16 @@ Arquivo: `Dockerfile.mlflow`
 
 ```dockerfile
 FROM python:3.13-slim
-
 WORKDIR /app
-
 RUN pip install --no-cache-dir poetry
-
 COPY pyproject.toml poetry.lock ./
-
 RUN poetry config virtualenvs.create false \
     && poetry install --only main --no-root --no-interaction --no-ansi
-
 EXPOSE 5000
-
 CMD ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000"]
 ```
 
-O Dockerfile do MLflow utiliza a mesma versão base do Python e instala as dependências do projeto. O serviço disponibiliza a interface do MLflow e sua API de comunicação na porta interna `5000`. O comando definitivo de inicialização é sobrescrito pelo Docker Compose, permitindo informar o banco SQLite, o destino dos artefatos e as configurações de acesso.
+> O **Dockerfile** do MLflow utiliza a mesma versão base do Python e instala as dependências do projeto. O serviço disponibiliza a interface do **MLflow** e sua **API** de comunicação na porta interna `5000`. O comando definitivo de inicialização é sobrescrito pelo Docker Compose, permitindo informar o banco SQLite, o destino dos artefatos e as configurações de acesso.
 
 ## Migração e backup de segurança do MLflow
 
@@ -158,11 +144,9 @@ Entretanto, o novo ambiente estava localizado em:
 C:/Users/Daniel/projetos/ml_mlops
 ```
 
-Esses caminhos não poderiam ser utilizados diretamente dentro dos containers Docker, pois representam diretórios diferentes. O MLflow utiliza referências de armazenamento para localizar os artefatos associados às execuções e aos modelos. Assim, mesmo com o banco de dados disponível, os caminhos antigos poderiam impedir o acesso aos artefatos.
+> Esses caminhos não poderiam ser utilizados diretamente dentro dos containers Docker, pois representam diretórios diferentes. O MLflow utiliza referências de armazenamento para localizar os artefatos associados às execuções e aos modelos. Assim, mesmo com o banco de dados disponível, os caminhos antigos poderiam impedir o acesso aos artefatos.
 
-Em vez de recriar os experimentos e registrar os modelos novamente, foi realizada uma migração preservando os dados existentes.
-
-Foi criada a seguinte estrutura:
+*Em vez de recriar os experimentos e registrar os modelos novamente, foi realizada uma migração preservando os dados existentes.*
 
 ```text
 migration/
@@ -193,7 +177,7 @@ Foi utilizado o script:
 migration/data/fix_mlflow_paths.py
 ```
 
-Sua finalidade foi atualizar as referências de armazenamento presentes no banco de dados para que correspondessem ao caminho utilizado dentro dos containers.
+> Sua finalidade foi atualizar as referências de armazenamento presentes no banco de dados para que correspondessem ao caminho utilizado dentro dos containers.
 
 O caminho adotado foi:
 
@@ -223,7 +207,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 Isso permitiu localizar corretamente a raiz do projeto a partir da localização real do script.
 
-Não foi necessário executar novamente os processos de otimização, treinamento ou registro dos modelos. Essa decisão evitou processamento desnecessário e preservou o histórico de experimentos já produzido.
+**Não foi necessário executar novamente os processos de otimização, treinamento ou registro dos modelos. Essa decisão evitou processamento desnecessário e preservou o histórico de experimentos já produzido.**
 
 ## Docker Compose
 
@@ -443,7 +427,7 @@ O parâmetro `-d` permite executar os containers em segundo plano, liberando o t
 docker compose up -d --force-recreate
 ```
 
-Esse comando foi utilizado após a correção do erro de cabeçalho HTTP do MLflow.
+*Esse comando foi utilizado após a correção do erro de cabeçalho HTTP do MLflow.*
 
 Para verificar os serviços em execução:
 
@@ -483,7 +467,7 @@ Endereço:
 
 http://localhost:8001/docs
 
-A interface Swagger permite visualizar e testar os endpoints disponibilizados pela API.
+**A interface Swagger permite visualizar e testar os endpoints disponibilizados pela API.**
 
 O endpoint de inferência utilizado foi:
 
@@ -497,7 +481,7 @@ O endpoint de histórico de predições também faz parte da aplicação:
 GET /predictions
 ```
 
-Após iniciar os serviços, foi realizado um teste de inferência por meio da interface Swagger. Foi utilizado um exemplo contendo os 30 atributos do conjunto de dados Breast Cancer Wisconsin onde se encontra no repositório.
+> Após iniciar os serviços, foi realizado um teste de inferência por meio da interface Swagger. Foi utilizado um exemplo contendo os 30 atributos do conjunto de dados Breast Cancer Wisconsin onde se encontra no repositório.
 
 A requisição foi enviada ao endpoint:
 
@@ -518,13 +502,13 @@ O resultado retornado pela API foi:
 
 O teste confirmou que:
 
-1. A FastAPI recebeu a requisição HTTP.
+1. A **FastAPI** recebeu a requisição **HTTP.**
 2. Os 30 atributos foram processados pela aplicação.
-3. A API conseguiu se comunicar com o servidor MLflow.
+3. A API conseguiu se comunicar com o servidor **MLflow.**
 4. O modelo registrado foi carregado corretamente.
 5. A versão 2 do modelo `breast-cancer-classifier` foi utilizada.
 6. A inferência foi executada com sucesso.
-7. A resposta foi devolvida ao Swagger.
+7. A resposta foi devolvida ao **Swagger.**
 
 O resultado confirmou a integração entre os serviços containerizados.
 
@@ -567,6 +551,7 @@ A arquitetura final desta etapa pode ser representada da seguinte maneira:
 
 
 Acesso pelo navegador:
+
 
 MLflow UI:
 http://localhost:5000
