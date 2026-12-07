@@ -670,7 +670,7 @@ são acessíveis na própria máquina.
 
 **A containerização, por si só, não torna a aplicação publicamente acessível pela internet. Para permitir acesso externo, será necessário configurar uma infraestrutura de disponibilização, considerando rede, firewall, segurança, exposição de portas e hospedagem. Essa necessidade deverá ser tratada em uma etapa posterior de implantação.**
 
-## Resultado final
+## Considerações:
 
 A etapa de containerização foi concluída com sucesso.
 
@@ -687,8 +687,6 @@ Foram implementados:
 - Acesso ao MLflow UI pelo navegador.
 - Acesso ao Swagger da FastAPI pelo navegador.
 - Teste de inferência com o modelo registrado.
-
-O teste final confirmou que a API conseguiu carregar a versão 2 do modelo `breast-cancer-classifier` e realizar uma predição com sucesso.
 
 *Dessa forma, a aplicação passou a possuir um ambiente de execução containerizado e reproduzível, estabelecendo a base necessária para a próxima etapa do projeto: a orquestração dos containers com Kubernetes.*
 
