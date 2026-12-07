@@ -403,6 +403,8 @@ Comando utilizado:
 docker compose up -d --force-recreate
 ```
 
+![docker_compose_up](images/docker_compose_up.png)
+
 ## Construção das imagens
 
 As imagens foram construídas com:
