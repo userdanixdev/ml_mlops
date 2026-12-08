@@ -11,8 +11,9 @@ markdown_extensions:
   - admonition
   - pymdownx.details
   - pymdownx.superfences
+      
 extra_css:
-  - stylesheets/extra.css  
+  - stylesheets/extra.css
 
 nav:
   - Início: index.md
@@ -55,7 +56,7 @@ nav:
       - Overview: overview.md
       - Docker: docker.md
       - Docker Compose: docker_compose.md
-      - Arquitetura: arquitetura.md
+      - Arquitetura: arquitetura_docker.md
 
   - 10. Orquestração:
       - Kubernetes: kubernetes.md

@@ -1,35 +1,6 @@
 A arquitetura final desta etapa pode ser representada da seguinte maneira:
 
-```text
-                    WINDOWS
-                       |
-                       |
-                Docker Desktop
-                     WSL 2
-                       |
-                Docker Engine
-                       |
-                 Docker Compose
-                       |
-             Rede interna Docker
-                       |
-          +------------+------------+
-          |                         |
-          |                         |
-    MLflow Server              FastAPI
-     Container                 Container
-          |                         |
-          |                         |
-     Porta 5000                Porta 8000
-          |                         |
-          |                         |
-   SQLite + MLruns          API + Modelo
-          |                         |
-          +------------+------------+
-                       |
-                 Volumes Docker
-                       |
-             Persistência no Windows
+![Fluxo](images/fluxo_docker.png)
 
 
 Acesso pelo navegador:
