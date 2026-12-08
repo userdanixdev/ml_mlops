@@ -311,3 +311,7 @@ O teste confirmou que:
 O resultado confirmou a integração entre os serviços containerizados.
 
 **Observação:** a classificação retornada pelo modelo é uma demonstração técnica da inferência e não representa um diagnóstico médico.
+
+**Observação²:** a documentação técnica dos dockfiles e compose se encontram na raiz do projeto. Acesse por aqui:
+
+[Documentação Técnica - Dockerfiles](https://github.com/userdanixdev/ml_mlops/tree/project_mlops){ .md-button}

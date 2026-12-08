@@ -5,7 +5,7 @@ A arquitetura final desta etapa pode ser representada da seguinte maneira:
 
 Acesso pelo navegador:
 
-
+```
 MLflow UI:
 http://localhost:5000
 
@@ -13,9 +13,10 @@ FastAPI Swagger:
 http://localhost:8001/docs
 ```
 
-> A porta interna da API é `8000`, mas a porta publicada no Windows é `8001`. A comunicação entre os serviços ocorre pela rede interna do Docker Compose, utilizando o nome `mlflow` para localizar o servidor MLflow.
+> A porta interna da API é `8000`, mas a porta publicada no Windows é `8001`.
+A comunicação entre os serviços ocorre pela rede interna do Docker Compose, utilizando o nome `mlflow` para localizar o servidor MLflow.
 
-## Principais comandos utilizados no PowerShell:
+## Principais comandos utilizados no PowerShell para o ProjetoMlflow
 
 **Verificar Docker:**
 
@@ -72,22 +73,6 @@ docker compose logs
 docker compose logs mlflow
 docker compose logs api
 ```
-
-**Acompanhar os logs em tempo real:**
-
-```powershell
-docker compose logs -f
-```
-
-**Parar os serviços:**
-
-```powershell
-docker compose down
-```
-
-O comando `docker compose down` interrompe e remove os containers e a rede criada pelo Compose, mas não remove os diretórios locais utilizados como volumes.
-
-Não utilizar `docker compose down -v` indiscriminadamente, pois a remoção de volumes pode causar perda de dados persistidos em volumes gerenciados pelo Docker.
 
 ## Considerações sobre persistência e segurança
 
