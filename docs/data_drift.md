@@ -104,3 +104,8 @@ A implementação inicial do monitoramento de **Data Drift** permite comparar as
 Entretanto, a identificação de Data Drift não implica necessariamente degradação do desempenho do modelo. Mudanças nas distribuições devem ser investigadas considerando o contexto dos dados e, quando possível, associadas à avaliação das métricas de desempenho do modelo.
 
 Como próximos aprimoramentos desta etapa, serão desenvolvidas visualizações interativas para comparação das distribuições, facilitando a interpretação das discrepâncias identificadas e a análise dos resultados do monitoramento.
+
+Confira a documentação técnica completa aqui:
+
+[ Monitoring - Data Drift](https://github.com/userdanixdev/ml_mlops/tree/project_mlops/src/mlops/monitoring){ .md-button}
+

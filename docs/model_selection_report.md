@@ -46,3 +46,7 @@ O candidato foi selecionado por apresentar o maior Recall Malignant entre os mod
 - A ausência de CV F1 Macro nos modelos baseline não foi interpretada como desempenho nulo.
 - A seleção representa uma comparação entre os candidatos avaliados, não uma garantia de desempenho em dados futuros.
 - A seleção automática não substitui a validação de requisitos clínicos, análise de erros e avaliação em dados independentes.
+
+Consulte a documentação técnica completa aqui:
+
+[Evaluation & Selection](https://github.com/userdanixdev/ml_mlops/blob/project_mlops/src/mlops/evaluation/model_selection.py){ .md-button}

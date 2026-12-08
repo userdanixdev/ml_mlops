@@ -58,9 +58,13 @@ Os campos são definidos como numéricos por meio de `FiniteFloat`, que aceita v
 
 > Para a resposta, foi definido o modelo `PredictionOutput`, responsável por estruturar as informações retornadas pela API.
 
-### MLflow Model Registry
+### Considerações:
 
-O MLflow continua sendo utilizado como componente responsável pelo gerenciamento e versionamento do modelo.
+O **MLflow** continua sendo utilizado como componente responsável pelo gerenciamento e versionamento do modelo.
 
 A API utiliza o modelo registrado no Model Registry por meio do alias `champion`, evitando manter uma cópia independente do artefato de inferência. A versão associada ao alias é recuperada por meio do `MlflowClient`, enquanto o modelo é carregado utilizando `mlflow.pyfunc.load_model()`.
 
+
+Confira a documentação técnica completa aqui:
+
+[FastAPI](https://github.com/userdanixdev/ml_mlops/tree/project_mlops/src/mlops/api){ .md-button}

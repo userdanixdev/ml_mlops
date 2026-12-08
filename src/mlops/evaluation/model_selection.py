@@ -82,7 +82,7 @@ def generate_evaluation_report(evaluated_candidates,best_model):
 
     report.extend([
         "",
-        "## 4. Modelo selecionado",
+        "## Modelo selecionado",
         "",
         f"**Modelo:** {best_model['model']}",
         "",

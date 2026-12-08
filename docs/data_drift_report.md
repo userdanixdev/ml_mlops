@@ -58,3 +58,8 @@ como apresentando evidência estatística de Data Drift.
 
 Este resultado indica diferença estatística entre as distribuições,
 não necessariamente impacto prático ou degradação do modelo.
+
+Confira a documentação técnica completa aqui:
+
+[ Monitoring - Data Drift](https://github.com/userdanixdev/ml_mlops/tree/project_mlops/src/mlops/monitoring){ .md-button}
+

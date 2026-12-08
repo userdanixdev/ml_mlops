@@ -139,3 +139,6 @@ A atribuição do alias representa a identificação operacional de uma versão 
 
 > A atualização do alias pode ser realizada diretamente na interface do MLflow Model Registry, permitindo alterar a versão designada conforme novas avaliações sejam realizadas.
 
+Consulte a documentação técnica completa aqui:
+
+[Evaluation & Selection](https://github.com/userdanixdev/ml_mlops/blob/project_mlops/src/mlops/evaluation/model_selection.py){ .md-button}

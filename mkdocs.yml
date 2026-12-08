@@ -48,6 +48,7 @@ nav:
   - 7. Monitoramento:
       - Data Drift: data_drift.md
       - Métricas de produção: data_drift_report.md
+      
   - 8. API de Inferência:
       - FastAPI: api.md
       - Endpoint de predição: prediction_endpoint.md
@@ -57,6 +58,7 @@ nav:
       - Docker: docker.md
       - Docker Compose: docker_compose.md
       - Arquitetura: arquitetura_docker.md
+      - Docker Hub: docker_hub.md
 
   - 10. Orquestração:
       - Kubernetes: kubernetes.md

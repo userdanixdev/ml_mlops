@@ -470,3 +470,7 @@ A persistência também prepara a aplicação para futuras análises de Data Dri
 A próxima etapa será a **containerização da aplicação utilizando Docker**, preparando o ambiente para uma implantação mais consistente e reproduzível.
 
 Posteriormente, o projeto avançará para a orquestração com Kubernetes, dando continuidade à construção de uma arquitetura MLOps.
+
+Confira a documentação técnica completa aqui:
+
+[FastAPI](https://github.com/userdanixdev/ml_mlops/tree/project_mlops/src/mlops/api){ .md-button}
