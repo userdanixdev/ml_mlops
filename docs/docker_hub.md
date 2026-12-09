@@ -15,79 +15,52 @@ Existem também planos pagos, voltados principalmente para equipes, organizaçõ
 
 A aplicação possui dois serviços principais:
 
-- **MLflow:** responsável pelo gerenciamento de experimentos, métricas e modelos.
+- **MLflow:** responsável pelo gerenciamento de experimentos, métricas, artefatos e modelos.
 - **FastAPI:** responsável por disponibilizar a API de inferência.
 
-Cada serviço possui sua própria imagem Docker, que pode ser publicada em um repositório separado no Docker Hub.
+Cada serviço possui sua própria imagem Docker. Para centralizar a distribuição, as duas imagens foram publicadas em um único repositório no Docker Hub, utilizando tags distintas para identificar cada serviço.
 
-Exemplo de organização:
+A organização adotada foi:
 
 ```text
 Docker Hub
 │
-├── usuario/mlops-mlflow
-│   ├── latest
-│   └── v1.0
-│
-└── usuario/mlops-api
-    ├── latest
-    └── v1.0
+└── danielmartinsfranca/project_mlops_mlflow_project_cancer
+    │
+    ├── api
+    └── mlflow
 ```
 
-*As tags permitem identificar versões diferentes das imagens, facilitando o controle das publicações e atualizações.*
+![Docker_i](images/hub_docker_tag_images.png)
 
-## Processo de publicação
+As imagens estão disponíveis em:
 
-O processo de disponibilização das imagens envolve algumas etapas:
+[Imagem da API](https://hub.docker.com/r/danielmartinsfranca/project_mlops_mlflow_project_cancer/tags?name=api){ .md-button}
+[Imagem do MLflow](https://hub.docker.com/r/danielmartinsfranca/project_mlops_mlflow_project_cancer/tags?name=mlflow){ .md-button}
 
-1. Criar uma conta no Docker Hub.
-2. Criar os repositórios para as imagens da aplicação.
-3. Autenticar o Docker localmente.
-4. Construir as imagens.
-5. Identificar as imagens com o nome de usuário e o repositório correspondente.
-6. Enviar as imagens para o Docker Hub (*push*).
+**As tags permitem identificar os serviços dentro do mesmo repositório, simplificando a organização e a distribuição das imagens.**
 
-Exemplo de autenticação:
+## Configuração do Docker Compose
 
-```bash
-docker login
+Após a publicação, o arquivo `compose.yaml` foi atualizado para utilizar diretamente as imagens hospedadas no Docker Hub.
+
+A configuração dos serviços passou a referenciar as respectivas imagens:
+
+```yaml
+services:
+  mlflow:
+    image: danielmartinsfranca/project_mlops_mlflow_project_cancer:mlflow
+
+  api:
+    image: danielmartinsfranca/project_mlops_mlflow_project_cancer:api
 ```
 
-Identificação das imagens:
+**Com essa configuração, não é mais necessário construir as imagens localmente para executar os serviços. O Docker Compose pode obtê-las diretamente do Docker Hub.**
 
-```bash
-docker tag ml_mlops-api usuario/mlops-api:latest
-docker tag ml_mlops-mlflow usuario/mlops-mlflow:latest
-```
+> É importante destacar que o Docker Hub armazena as imagens, não os containers em execução. Os containers são instâncias criadas localmente ou em servidores a partir dessas imagens.
 
-Publicação:
+## Considerações:
 
-```bash
-docker push usuario/mlops-api:latest
-docker push usuario/mlops-mlflow:latest
-```
+A publicação das imagens no **Docker Hub** complementa o versionamento do código-fonte realizado no **GitHub**. E com essa estrutura, o projeto disponibiliza tanto sua implementação quanto as imagens **Docker** necessárias para executar os serviços de **MLflow** e **FastAPI.**
 
-Os comandos utilizam `usuario` como exemplo. Ele deverá ser substituído pelo nome de usuário cadastrado no Docker Hub.
-
-## Distribuição e execução
-
-Depois de publicadas, as imagens podem ser obtidas em qualquer ambiente que possua Docker instalado.
-
-Por exemplo:
-
-```bash
-docker pull usuario/mlops-api:latest
-docker pull usuario/mlops-mlflow:latest
-```
-
-A partir dessas imagens, o Docker Engine pode criar e executar os respectivos containers.
-
-É importante destacar que o Docker Hub armazena as imagens, não os containers em execução. Os containers são instâncias criadas localmente ou em servidores a partir dessas imagens.
-
-## Considerações finais
-
-A utilização do Docker Hub complementa a estratégia de versionamento e distribuição do projeto.
-
-Com o código-fonte no GitHub e as imagens no Docker Hub, torna-se possível compartilhar tanto a implementação quanto os ambientes já empacotados da aplicação.
-
-Essa organização também prepara o projeto para etapas futuras de implantação em ambientes externos, como servidores e clusters Kubernetes.
+> A utilização do **Docker Compose** permite obter e iniciar os serviços de maneira integrada, reduzindo a necessidade de configurações manuais em novos ambientes. Essa organização também estabelece uma base para as próximas etapas do projeto, especialmente a implantação em ambientes externos e a orquestração dos containers com **Kubernetes.**
