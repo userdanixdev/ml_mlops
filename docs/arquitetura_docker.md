@@ -2,7 +2,6 @@ A arquitetura final desta etapa pode ser representada da seguinte maneira:
 
 ![Fluxo](images/fluxo_docker.png)
 
-
 Acesso pelo navegador:
 
 ```
