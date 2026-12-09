@@ -1,41 +1,15 @@
 # Docker Hub
 
-## Introdução
+O **Docker Hub** é um serviço de registro de imagens Docker **(*Container Registry*)** que permite armazenar, compartilhar e distribuir imagens de containers.
 
-O **Docker Hub** é um serviço de registro de imagens Docker (*Container Registry*) que permite armazenar, compartilhar e distribuir imagens de containers.
+Enquanto o **GitHub** é utilizado para versionar e compartilhar o código-fonte do projeto, o **Docker Hub** permite disponibilizar as imagens já construídas, facilitando sua distribuição e execução em diferentes ambientes.
 
-Enquanto o GitHub é utilizado para versionar e compartilhar o código-fonte do projeto, o Docker Hub permite disponibilizar as imagens já construídas, facilitando sua distribuição e execução em diferentes ambientes.
+**Dessa forma, outra pessoa pode obter a imagem publicada e executar a aplicação sem precisar reproduzir manualmente todo o processo de construção do ambiente.**
 
-Dessa forma, outra pessoa pode obter a imagem publicada e executar a aplicação sem precisar reproduzir manualmente todo o processo de construção do ambiente.
+> O Docker Hub oferece um plano gratuito que atende às necessidades de projetos pessoais e de portfólio.
+Existem também planos pagos, voltados principalmente para equipes, organizações e necessidades maiores de armazenamento e distribuição. Para este projeto, a utilização de repositórios públicos no plano gratuito é suficiente. As imagens poderão ser acessadas por outras pessoas sem a necessidade de uma assinatura paga.
 
-## Docker Hub é gratuito?
-
-O Docker Hub oferece um plano gratuito que atende às necessidades de projetos pessoais e de portfólio.
-
-Entre os recursos disponíveis no plano gratuito estão:
-
-- Repositórios públicos ilimitados.
-- Até 1 repositório privado.
-- Armazenamento e distribuição de imagens Docker.
-- Possibilidade de publicar diferentes versões de uma imagem utilizando tags.
-
-Existem também planos pagos, voltados principalmente para equipes, organizações e necessidades maiores de armazenamento e distribuição.
-
-Para este projeto, a utilização de repositórios públicos no plano gratuito é suficiente. As imagens poderão ser acessadas por outras pessoas sem a necessidade de uma assinatura paga.
-
-*Observação: os limites e benefícios dos planos podem ser alterados pelo Docker.*
-
-## Relação entre GitHub e Docker Hub
-
-Os dois serviços possuem finalidades diferentes e complementares:
-
-| Serviço | Responsabilidade |
-|---|---|
-| GitHub | Armazenar e versionar o código-fonte, documentação e arquivos de configuração |
-| Docker Hub | Armazenar e distribuir as imagens Docker |
-| Docker Engine | Criar e executar containers a partir das imagens |
-
-No projeto, o código permanece no GitHub, enquanto as imagens construídas a partir dos Dockerfiles podem ser publicadas no Docker Hub.
+*No projeto, o código permanece no GitHub, enquanto as imagens construídas a partir dos Dockerfiles podem ser publicadas no Docker Hub.*
 
 ## Organização das imagens do projeto
 
@@ -60,7 +34,7 @@ Docker Hub
     └── v1.0
 ```
 
-As tags permitem identificar versões diferentes das imagens, facilitando o controle das publicações e atualizações.
+*As tags permitem identificar versões diferentes das imagens, facilitando o controle das publicações e atualizações.*
 
 ## Processo de publicação
 

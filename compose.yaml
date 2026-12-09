@@ -1,9 +1,7 @@
-
+﻿
 services:
   mlflow:
-    build:
-      context: .
-      dockerfile: Dockerfile.mlflow
+    image: danielmartinsfranca/project_mlops_mlflow_project_cancer:mlflow
     container_name: mlflow-server
     command: >
       mlflow server
@@ -30,9 +28,7 @@ services:
     restart: unless-stopped
 
   api:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: danielmartinsfranca/project_mlops_mlflow_project_cancer:api
     container_name: mlops-api
     ports:
       - "8001:8000"
@@ -47,3 +43,4 @@ services:
       mlflow:
         condition: service_healthy
     restart: unless-stopped
+
