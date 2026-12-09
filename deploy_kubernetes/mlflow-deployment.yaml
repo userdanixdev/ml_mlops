@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: mlflow-deployment
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mlflow
+
+  template:
+    metadata:
+      labels:
+        app: mlflow
+
+    spec:
+      containers:
+        - name: mlflow
+          image: danielmartinsfranca/project_mlops_mlflow_project_cancer:mlflow
+
+          command:
+            - mlflow
+          args:
+            - server
+            - --backend-store-uri
+            - sqlite:////mlflow/mlflow_project_cancer.db
+            - --artifacts-destination
+            - /mlflow/mlruns
+            - --host
+            - 0.0.0.0
+            - --port
+            - "5000"
+            - --allowed-hosts
+            - mlflow:5000,localhost:*,127.0.0.1:*
+
+          ports:
+            - containerPort: 5000
+
+          volumeMounts:
+            - name: mlflow-data
+              mountPath: /mlflow
+
+      volumes:
+        - name: mlflow-data
+          persistentVolumeClaim:
+            claimName: mlflow-data-pvc

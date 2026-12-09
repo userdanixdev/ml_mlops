@@ -62,5 +62,6 @@ nav:
 
   - 10. Orquestração:
       - Kubernetes: kubernetes.md
-      - Deployment e Service: deployment.md
+      - Migration Data MLflow: migration_mlflow.md
+      - Deployment e Service: deployment_kuber.md
       - Escalabilidade: scalability.md
