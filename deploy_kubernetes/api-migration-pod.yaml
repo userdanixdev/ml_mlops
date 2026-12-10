@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-migration
+spec:
+  restartPolicy: Never
+  containers:
+    - name: migration
+      image: python:3.13-slim
+      command:
+        - sleep
+        - infinity
+      volumeMounts:
+        - name: api-data
+          mountPath: /app/data/api
+  volumes:
+    - name: api-data
+      persistentVolumeClaim:
+        claimName: api-data-pvc

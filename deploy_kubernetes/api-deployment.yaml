@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlops-api
+  template:
+    metadata:
+      labels:
+        app: mlops-api
+    spec:
+      containers:
+        - name: api
+          image: danielmartinsfranca/project_mlops_mlflow_project_cancer:api
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MLFLOW_TRACKING_URI
+              value: "http://mlflow:5000"
+            - name: DATABASE_PATH
+              value: "/app/data/api/api_predictions.db"
+          volumeMounts:
+            - name: api-data
+              mountPath: /app/data/api
+      volumes:
+        - name: api-data
+          persistentVolumeClaim:
+            claimName: api-data-pvc
