@@ -142,19 +142,5 @@ A verificação confirmou que:
 
 > O cluster **Kubernetes** local foi inicializado e validado com sucesso. Com isso, a infraestrutura está pronta para avançar para a implantação dos serviços **FastAPI** e **MLflow**, utilizando as imagens previamente publicadas no **Docker Hub.**
 
-## 7. Próximas etapas
-
-Com o ambiente Kubernetes preparado, o próximo passo será configurar os recursos necessários para implantar os serviços do projeto.
-
-A implementação contemplará:
-
-1. Criação dos arquivos YAML de configuração.
-2. Deployment da API FastAPI.
-3. Configuração de duas réplicas da API.
-4. Criação do Service para disponibilizar a API.
-5. Deployment do MLflow.
-6. Configuração de armazenamento persistente para os dados do MLflow.
-7. Testes de escalabilidade e recuperação de Pods.
-
-Ao final dessa etapa, os serviços que anteriormente eram executados por meio do Docker Compose estarão sendo gerenciados pelo Kubernetes.
+*Com o ambiente Kubernetes preparado, o próximo passo será configurar os recursos necessários para implantar os serviços do projeto. Ao final dessa etapa, os serviços que anteriormente eram executados por meio do Docker Compose estarão sendo gerenciados pelo Kubernetes.*
 

@@ -1,15 +1,15 @@
 # Deployments e Services no Kubernetes
 
-Nesta etapa, os serviços MLflow e FastAPI foram implantados no Kubernetes utilizando os recursos **Deployment** e **Service**.
+Nesta etapa, os serviços **MLflow** e **FastAPI** foram implantados no **Kubernetes** utilizando os recursos **Deployment** e **Service**.
 
-O objetivo é executar os componentes da arquitetura MLOps em containers independentes, permitindo o gerenciamento dos Pods, a recuperação de aplicações, a atualização das implantações e a comunicação entre serviços.
+O objetivo é executar os componentes da arquitetura **MLOps** em containers independentes, permitindo o gerenciamento dos **Pods**, a recuperação de aplicações, a atualização das implantações e a comunicação entre serviços.
 
 Para compreender essa arquitetura, é importante distinguir as responsabilidades dos dois recursos:
 
 - **Deployment:** gerencia os Pods da aplicação, definindo a quantidade de réplicas desejada e controlando sua criação, atualização e substituição em caso de falhas.
 - **Service:** fornece um ponto de acesso estável aos Pods, utilizando seletores (*selectors*) para identificar as aplicações e encaminhar o tráfego para suas portas correspondentes.
 
-Enquanto o Deployment mantém as aplicações em execução, o Service facilita sua comunicação dentro do cluster, independentemente das alterações nos endereços IP dos Pods.
+**Enquanto o Deployment mantém as aplicações em execução, o Service facilita sua comunicação dentro do cluster, independentemente das alterações nos endereços IP dos Pods.**
 
 A arquitetura implantada possui dois componentes principais:
 
@@ -20,7 +20,7 @@ A arquitetura implantada possui dois componentes principais:
 
 O MLflow é executado por meio do recurso `mlflow-deployment`.
 
-Sua configuração utiliza uma imagem publicada no Docker Hub e um volume persistente para armazenar o banco SQLite e os artefatos.
+Sua configuração utiliza uma imagem publicada no **Docker Hub** e um volume persistente para armazenar o banco **SQLite** e os artefatos.
 
 Principais características:
 
@@ -52,13 +52,13 @@ args:
   - mlflow:5000,localhost:*,127.0.0.1:*
 ```
 
-O volume persistente é montado em `/mlflow`, permitindo armazenar tanto o banco de metadados quanto os arquivos dos artefatos fora do ciclo de vida do container.
+> O volume persistente é montado em `/mlflow`, permitindo armazenar tanto o banco de metadados quanto os arquivos dos artefatos fora do ciclo de vida do container.
 
-Dessa forma, os dados permanecem disponíveis mesmo quando o Pod é recriado.
+**Dessa forma, os dados permanecem disponíveis mesmo quando o Pod é recriado.**
 
-## 2. Service do MLflow
+## Service do MLflow
 
-Para disponibilizar o servidor MLflow aos demais componentes do cluster, foi criado o recurso Service denominado `mlflow`.
+Para disponibilizar o servidor **MLflow** aos demais componentes do cluster, foi criado o recurso **Service** denominado `mlflow`.
 
 Manifesto `mlflow-service.yaml`:
 
@@ -78,7 +78,7 @@ spec:
       targetPort: 5000
 ```
 
-O Service utiliza o tipo `ClusterIP`, que disponibiliza um endereço interno ao cluster Kubernetes.
+O **Service** utiliza o tipo `ClusterIP`, que disponibiliza um endereço interno ao cluster Kubernetes.
 
 Seu funcionamento depende do seletor:
 
@@ -87,9 +87,7 @@ selector:
   app: mlflow
 ```
 
-Esse seletor identifica os Pods que possuem o label `app: mlflow`, definido no Deployment do MLflow.
-
-O tráfego recebido na porta `5000` do Service é encaminhado para a porta `5000` dos Pods selecionados.
+> Esse seletor identifica os **Pods** que possuem o label `app: mlflow`, definido no **Deployment** do MLflow. E o tráfego é recebido na porta `5000` do Service.
 
 A API FastAPI utiliza o endereço:
 
@@ -97,19 +95,17 @@ A API FastAPI utiliza o endereço:
 http://mlflow:5000
 ```
 
-Esse endereço é resolvido pelo DNS interno do Kubernetes, permitindo a comunicação entre os componentes sem depender diretamente dos IPs dos Pods.
+*Esse endereço é resolvido pelo **DNS** interno do **Kubernetes**, permitindo a comunicação entre os componentes sem depender diretamente dos IPs dos **Pods**.*
 
-Para acessar a interface do MLflow durante o desenvolvimento, foi utilizado:
+Para acessar a interface do **MLflow** durante o desenvolvimento, foi utilizado:
 
 ```powershell
 kubectl port-forward service/mlflow 5001:5000
 ```
 
-## 3. Deployment da API FastAPI
+## Deployment da API FastAPI
 
-A API de inferência é executada pelo recurso `api-deployment`.
-
-Sua configuração utiliza a imagem publicada no Docker Hub e um volume persistente para armazenar o banco de dados das predições.
+A API de inferência é executada pelo recurso `api-deployment`. E sua configuração utiliza a imagem publicada no **Docker Hub** e um volume persistente para armazenar o banco de dados das predições.
 
 | Configuração | Valor |
 |---|---|
@@ -133,23 +129,23 @@ env:
     value: /app/data/api/api_predictions.db
 ```
 
-A API carrega o modelo registrado no MLflow por meio do alias `champion`:
+A **API** carrega o modelo registrado no MLflow por meio do alias `champion`:
 
 ```python
 MODEL_NAME = "breast-cancer-classifier"
 MODEL_ALIAS = "champion"
 MODEL_URI = f"models:/{MODEL_NAME}@{MODEL_ALIAS}"
+
+![ui_dploy_docker_desk](images/ui_docker_compose_deploy.png)
 ```
 
-Durante a inicialização da aplicação, o modelo é carregado e disponibilizado para as requisições de inferência.
+> Durante a inicialização da aplicação, o modelo é carregado e disponibilizado para as requisições de inferência.  O **Deployment** também utiliza um volume persistente montado em `/app/data/api`, garantindo a persistência do banco de dados das predições.
 
-O Deployment também utiliza um volume persistente montado em `/app/data/api`, garantindo a persistência do banco de dados das predições.
+## Service da API FastAPI
 
-## 4. Service da API FastAPI
+Inicialmente, o acesso à **API** era realizado diretamente pelo **Deployment**, utilizando `kubectl port-forward`. 
 
-Inicialmente, o acesso à API era realizado diretamente pelo Deployment, utilizando `kubectl port-forward`.
-
-Posteriormente, foi criado um Service próprio para a FastAPI, denominado `api`.
+**Posteriormente, foi criado um Service próprio para a FastAPI, denominado `api`.**
 
 Manifesto `api-service.yaml`:
 
@@ -178,7 +174,7 @@ selector:
 
 Esse valor corresponde ao label definido no template do `api-deployment`.
 
-Assim, o Service identifica automaticamente os Pods da FastAPI e encaminha as requisições recebidas na porta `8000` para a porta `8000` dos containers.
+**Assim, o Service identifica automaticamente os Pods da FastAPI e encaminha as requisições recebidas na porta `8000` para a porta `8000` dos containers.**
 
 Com essa configuração, a API passa a possuir um endereço interno estável:
 
@@ -188,23 +184,17 @@ http://api:8000
 
 Esse endereço pode ser utilizado por outros componentes do cluster para acessar a aplicação.
 
-Para acessar a documentação Swagger durante os testes, foi utilizado:
-
-```powershell
-kubectl port-forward service/api 8002:8000
-```
-
 A documentação ficou disponível em:
 
 ```text
 http://localhost:8002/docs
 ```
 
-O retorno HTTP `200 OK` confirmou a disponibilidade da documentação da API por meio do Service Kubernetes.
+> O retorno **HTTP** `200 OK` confirmou a disponibilidade da documentação da **API** por meio do **Service Kubernetes.**
 
-## 5. Diferença entre o acesso pelo Deployment e pelo Service
+## Diferença entre o acesso pelo Deployment e pelo Service
 
-A utilização do comando `port-forward` diretamente no Deployment e posteriormente no Service permitiu observar a diferença entre esses recursos.
+A utilização do comando `port-forward` diretamente no **Deployment** e posteriormente no **Service** permitiu observar a diferença entre esses recursos.
 
 **Acesso pelo Deployment:**
 
@@ -212,7 +202,7 @@ A utilização do comando `port-forward` diretamente no Deployment e posteriorme
 kubectl port-forward deployment/api-deployment 8002:8000
 ```
 
-Nesse caso, o Kubernetes encaminha o tráfego para um Pod associado ao Deployment.
+> Nesse caso, o Kubernetes encaminha o tráfego para um Pod associado ao Deployment.
 
 **Acesso pelo Service:**
 
@@ -220,13 +210,9 @@ Nesse caso, o Kubernetes encaminha o tráfego para um Pod associado ao Deploymen
 kubectl port-forward service/api 8002:8000
 ```
 
-Nesse caso, o encaminhamento é realizado por meio do Service, que utiliza seus seletores para identificar os Pods disponíveis.
+**Nesse caso, o encaminhamento é realizado por meio do Service, que utiliza seus seletores para identificar os Pods disponíveis.**
 
-A principal vantagem do Service é fornecer um ponto de acesso estável, sem que os consumidores precisem conhecer os IPs individuais dos Pods.
-
-Isso também facilita a escalabilidade: caso o Deployment passe a executar múltiplas réplicas, o Service poderá encaminhar o tráfego para os Pods selecionados.
-
-## 6. Verificação dos recursos
+> A principal vantagem do **S**ervice é fornecer um ponto de acesso estável, sem que os consumidores precisem conhecer os **I**Ps individuais dos Pods. E isso também facilita a escalabilidade: caso o **Deployment** passe a executar múltiplas réplicas, o Service poderá encaminhar o tráfego para os Pods selecionados.
 
 Os recursos implantados podem ser consultados por meio dos seguintes comandos:
 
@@ -237,21 +223,21 @@ kubectl get services
 kubectl get endpoints
 ```
 
-Durante a validação, os Deployments e Pods apresentaram os seguintes estados:
+Durante a validação, os **Deployments** e **Pods** apresentaram os seguintes estados:
 
 | Deployment | Réplicas desejadas | Disponíveis |
 |---|---:|---:|
 | `api-deployment` | 1 | 1 |
 | `mlflow-deployment` | 1 | 1 |
 
-Os Services foram identificados com a seguinte configuração:
+Os **Services** foram identificados com a seguinte configuração:
 
 | Nome | Tipo | Porta |
 |---|---|---:|
 | `mlflow` | ClusterIP | 5000 |
 | `api` | ClusterIP | 8000 |
 
-A consulta dos endpoints confirmou que o Service `api` identificou o Pod da FastAPI:
+A consulta dos endpoints confirmou que o **Service** `api` identificou o **Pod** da **FastAPI:**
 
 ```text
 NAME   ENDPOINTS
@@ -260,7 +246,6 @@ api    10.244.1.10:8000
 
 Isso demonstra que o seletor do Service corresponde corretamente ao label do Pod.
 
-## 7. Atualização do Deployment
 
 Para aplicar uma reinicialização controlada da API, foi utilizado:
 
@@ -280,21 +265,16 @@ O Kubernetes confirmou:
 deployment "api-deployment" successfully rolled out
 ```
 
-Esse procedimento permite recriar os Pods gerenciados pelo Deployment, mantendo a configuração declarada no manifesto.
+> Esse procedimento permite recriar os **Pods** gerenciados pelo **Deployment**, mantendo a configuração declarada no manifesto. Também é útil quando se deseja reinicializar a aplicação após alterações externas, como a atualização do alias `champion` no **MLflow Model Registry**, para que a **API** execute novamente seu processo de inicialização e carregamento do modelo.
 
-Também é útil quando se deseja reinicializar a aplicação após alterações externas, como a atualização do alias `champion` no MLflow Model Registry, para que a API execute novamente seu processo de inicialização e carregamento do modelo.
+A implantação no **Kubernetes** permitiu separar o gerenciamento do **MLflow** e da **API de inferência** em **Deployments independentes**, cada um associado ao seu próprio Service.
 
-## Resultado
-
-A implantação no Kubernetes permitiu separar o gerenciamento do MLflow e da API de inferência em Deployments independentes, cada um associado ao seu próprio Service.
-
-Os Deployments são responsáveis por manter os Pods em execução e controlar suas atualizações, enquanto os Services fornecem endereços estáveis para a comunicação entre os componentes.
+Os **Deployments** são responsáveis por manter os Pods em execução e controlar suas atualizações, enquanto os **Services** fornecem endereços estáveis para a comunicação entre os componentes.
 
 A comunicação interna ocorre por meio dos endereços DNS:
 
 - MLflow: `http://mlflow:5000`.
 - FastAPI: `http://api:8000`.
 
-O acesso externo durante o desenvolvimento continua sendo realizado por `kubectl port-forward`, pois ambos os Services utilizam o tipo `ClusterIP`.
 
-Essa organização estabelece a base para as próximas etapas de escalabilidade, exposição dos serviços e gerenciamento da aplicação em ambiente orquestrado.
+*Essa organização estabelece a base para as próximas etapas de escalabilidade, exposição dos serviços e gerenciamento da aplicação em ambiente orquestrado.*
