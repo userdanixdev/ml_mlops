@@ -6,7 +6,7 @@ Durante a etapa de implantação e gerenciamento dos componentes da arquitetura 
 
 A escalabilidade vertical do **MLflow** foi analisada, considerando a possibilidade de ampliar os recursos computacionais disponíveis para o container por meio das propriedades `requests` e `limits` do **Kubernetes.**Entretanto, devido à instabilidade de comunicação com o cluster, não foi possível concluir os testes de dimensionamento e validação do consumo de **CPU** e **memória.**
 
-Durante a investigação, foram observados erros recorrentes de `TLS handshake timeout`, além de indisponibilidade temporária da **Metrics API**, responsável por disponibilizar as métricas utilizadas pelo comando `kubectl`. Dessa forma, a escalabilidade vertical do MLflow não foi aplicada, permanecendo sua configuração original de recursos computacionais.
+> *Durante a investigação, foram observados erros recorrentes de `TLS handshake timeout`, além de indisponibilidade temporária da **Metrics API**, responsável por disponibilizar as métricas utilizadas pelo comando `kubectl`. Dessa forma, a escalabilidade vertical do MLflow não foi aplicada, permanecendo sua configuração original de recursos computacionais.*
 
 ### Limitações do Docker Desktop
 
