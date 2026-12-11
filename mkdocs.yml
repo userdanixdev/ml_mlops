@@ -72,5 +72,5 @@ nav:
       - Escalabilidade: 
             - Overview: scalability.md
             - Horizontal: scalability_horizontal.md
-            - Vertical: scalability_vertical.m
+            - Vertical: scalability_vertical.md
             
