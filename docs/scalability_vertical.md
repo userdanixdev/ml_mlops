@@ -1,3 +1,4 @@
+# Vertical
 A escalabilidade vertical consiste em aumentar ou reduzir os recursos computacionais disponíveis para os containers, principalmente **CPU** e **memória RAM.** Diferentemente da escalabilidade horizontal, que altera a quantidade de réplicas de uma aplicação, a escalabilidade vertical modifica os recursos destinados a cada Pod.
 
 Antes de configurar os limites de recursos, é importante verificar a capacidade computacional disponível no cluster **Kubernetes.** 
@@ -181,6 +182,11 @@ kubectl get deployment metrics-server -n kube-system -o jsonpath="{.spec.templat
 
 **Observação:** a opção `--kubelet-insecure-tls` é utilizada neste laboratório local e não é recomendada para ambientes de produção, nos quais a validação dos certificados deve ser mantida.
 
+A resolução envolveu a reinicialização do **Docker Desktop** e ajustes na configuração **TLS** do **Metrics Server.**
+Para consultar o diagnóstico completo, os procedimentos realizados e a solução aplicada, acesse a issue:
+
+[**Ver issue: Timeout no Handshake TLS da API do Kubernetes**](https://github.com/userdanixdev/ml_mlops/issues/2https://github.com/userdanixdev/ml_mlops/issues/2){ .md-button}
+
 *Com o Pod em execução, foi possível consultar as métricas disponibilizadas pelo Metrics Server.*
 
 Dessa forma exectando pelo terminal o comando:
@@ -214,6 +220,90 @@ Resultados obtidos:
 | mlflow-deployment-6b8dc56ff8-kpzft | 29m | 2441Mi |
 
 > A análise demonstrou que o **MLflow** apresenta o maior consumo de memória entre os componentes monitorados, enquanto as três réplicas da FastAPI apresentam consumo semelhante.
+
+### Configuração de Requests e Limits da API
+
+Inicialmente, os **Pods** não possuíam valores definidos para **CPU Requests**, CPU Limits**, **Memory Requests** e **Memory Limits**. Para melhorar o gerenciamento dos recursos do cluster, foram configurados valores de solicitação e limite de consumo para os containers da **API.**
+
+A configuração foi realizada diretamente no **Deployment** utilizando o comando:
+
+```powershell
+kubectl set resources deployment api-deployment `
+  --requests=cpu=100m,memory=256Mi `
+  --limits=cpu=500m,memory=512Mi
+```
+
+Os valores definidos foram:
+
+| Recurso | Requests | Limits |
+|---|---:|---:|
+| CPU | 100m | 500m |
+| Memória | 256Mi | 512Mi |
+
+Como o **Deployment** possui três réplicas, a solicitação total de recursos para os **Pods** da **API** corresponde a:
+
+- **CPU:** 300m.
+- **Memória:** 768Mi.
+
+Para acompanhar o rollout, foi utilizado:
+
+```powershell
+kubectl rollout status deployment/api-deployment --request-timeout=120s
+```
+
+**Resultado:**
+
+```text
+deployment "api-deployment" successfully rolled out
+```
+
+Posteriormente, as configurações foram verificadas utilizando:
+
+```powershell
+kubectl describe deployment api-deployment --request-timeout=120s
+```
+
+O resultado confirmou os valores configurados:
+
+```text
+Limits:
+  cpu:     500m
+  memory:  512Mi
+
+Requests:
+  cpu:     100m
+  memory:  256Mi
+```
+
+Também foi confirmada a disponibilidade das três réplicas:
+
+```text
+Replicas: 3 desired | 3 updated | 3 total | 3 available | 0 unavailable
+```
+
+Após a atualização, foi utilizado o **Metrics Server** para consultar o consumo de **CPU** e memória dos **Pods:**
+
+```powershell
+kubectl top pods -n default --request-timeout=120s
+```
+
+**Resultado obtido:**
+
+```text
+NAME                                 CPU(cores)   MEMORY(bytes)
+api-deployment-65bc9d8bc5-jsz8k      3m           214Mi
+api-deployment-65bc9d8bc5-p4vns      3m           218Mi
+api-deployment-65bc9d8bc5-vsjmj      3m           218Mi
+mlflow-deployment-6b8dc56ff8-kpzft   26m          2442Mi
+```
+
+> A consulta demonstrou que as três réplicas da **API** continuaram em execução após a configuração, apresentando consumo aproximado de 3m de **CPU** e entre 214Mi e 218Mi de memória por **Pod.**
+
+#### Considerações
+
+A configuração de **Requests** e **Limits** permite estabelecer referências para o agendamento dos Pods e controlar o consumo de recursos computacionais dos containers. O experimento também demonstrou que é possível atualizar os recursos de um **Deployment** sem recriar manualmente sua configuração ou seus **Services**. Com essa alteração, a API FastAPI passou a possuir valores explícitos de solicitação e limite de **CPU** e **memória**, enquanto o **Metrics** Server permite acompanhar o consumo efetivo dos recursos.
+
+> **Observação:** os valores configurados representam o dimensionamento inicial da aplicação e podem ser ajustados conforme o comportamento observado durante sua execução.
 
 ## Conclusão
 
