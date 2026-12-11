@@ -69,4 +69,8 @@ nav:
            - Overview: deployment_kuber.md
            - Mlflow: deploy_service_mlflow.md
            - API: deploy_service_api.md
-      - Escalabilidade: scalability.md
+      - Escalabilidade: 
+            - Overview: scalability.md
+            - Horizontal: scalability_horizontal.md
+            - Vertical: scalability_vertical.m
+            
