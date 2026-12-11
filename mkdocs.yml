@@ -73,4 +73,5 @@ nav:
             - Overview: scalability.md
             - Horizontal: scalability_horizontal.md
             - Vertical: scalability_vertical.md
+  - Considerações Finais: final_considerations.md             
             

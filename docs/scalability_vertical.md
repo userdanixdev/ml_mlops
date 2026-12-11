@@ -297,25 +297,95 @@ api-deployment-65bc9d8bc5-vsjmj      3m           218Mi
 mlflow-deployment-6b8dc56ff8-kpzft   26m          2442Mi
 ```
 
+![escalabilidade](images/Escalabilidade%20Vertical%20do%20FastAPI%20no%20Kubernetes.png)
+
 > A consulta demonstrou que as três réplicas da **API** continuaram em execução após a configuração, apresentando consumo aproximado de 3m de **CPU** e entre 214Mi e 218Mi de memória por **Pod.**
 
-#### Considerações
+Para consultar os novos recursos no Worker Node, basta executar novamente o comando:
 
-A configuração de **Requests** e **Limits** permite estabelecer referências para o agendamento dos Pods e controlar o consumo de recursos computacionais dos containers. O experimento também demonstrou que é possível atualizar os recursos de um **Deployment** sem recriar manualmente sua configuração ou seus **Services**. Com essa alteração, a API FastAPI passou a possuir valores explícitos de solicitação e limite de **CPU** e **memória**, enquanto o **Metrics** Server permite acompanhar o consumo efetivo dos recursos.
+```
+kubectl describe node desktop-worker
+```
+
+![vertical](images/vertical_control_.png)
+
+### Nota:
+
+A configuração de **Requests** e **Limits** permite estabelecer referências para o agendamento dos **Pods** e controlar o consumo de recursos computacionais dos containers. O experimento também demonstrou que é possível atualizar os recursos de um **Deployment** sem recriar manualmente sua configuração ou seus **Services**. Com essa alteração, a **API FastAPI** passou a possuir valores explícitos de solicitação e limite de **CPU** e **memória**, enquanto o **Metrics** Server permite acompanhar o consumo efetivo dos recursos.
 
 > **Observação:** os valores configurados representam o dimensionamento inicial da aplicação e podem ser ajustados conforme o comportamento observado durante sua execução.
 
-## Conclusão
+### Reversão da Escalabilidade Vertical da API
 
-A instalação e configuração do Metrics Server foram concluídas com sucesso, permitindo a coleta de métricas de utilização de CPU e memória dos Nodes e Pods.
+Após a realização dos testes de escalabilidade vertical da **API FastAPI**, foi realizada a reversão das configurações de recursos computacionais do **Deployment**. O objetivo foi restaurar a configuração original do container, removendo os valores explícitos de **CPU** e memória definidos nos campos `requests` e `limits`.
 
-As primeiras medições identificaram o MLflow como o componente de maior consumo de memória e demonstraram que todos os Pods da aplicação estão concentrados no `desktop-worker`.
+**Criação do arquivo de patch**
 
-Essas informações servirão de base para a próxima etapa: **dimensionamento vertical dos Deployments**, por meio da definição de `requests` e `limits` de CPU e memória, considerando a capacidade disponível no cluster Kubernetes.
+Foi criado um arquivo **JSON** para substituir a configuração de recursos do container por um objeto vazio.
 
-### Considerações
+Arquivo: `api-resources-patch.json`
+
+```json
+[
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/resources",
+    "value": {}
+  }
+]
+```
+
+**Aplicação da alteração**
+
+O **patch** foi aplicado utilizando o tipo `json`:
+
+```powershell
+kubectl patch deployment api-deployment --type=json --patch-file .\api-resources-patch.json
+```
+
+**Verificação dos recursos**
+
+Para confirmar a remoção das configurações explícitas, foi executado:
+
+```powershell
+kubectl get deployment api-deployment -o jsonpath="{.spec.template.spec.containers[0].resources}"
+```
+
+Resultado esperado:
+
+```text
+{}
+```
+
+**Resultado da reversão**
+
+Foram removidas as seguintes configurações:
+
+| Recurso | Configuração anterior |
+|---|---:|
+| CPU Request | 100m |
+| CPU Limit | 500m |
+| Memory Request | 256Mi |
+| Memory Limit | 512Mi |
+
+> Com a alteração, o container deixou de possuir solicitações e limites explícitos de **CPU** e memória, retornando ao comportamento original de alocação de recursos do Kubernetes. A quantidade de réplicas do **Deployment** foi preservada, sem alterações na **escalabilidade horizontal.**
+
+**Dessa forma, a API FastAPI retornou à configuração original de recursos computacionais, encerrando os testes de escalabilidade vertical.**
+
+
+## Considerações
+
+Com essa alteração, as configurações explícitas de **CPU** e memória foram removidas, retornando ao comportamento original de alocação de recursos do **Kubernetes**. A quantidade de réplicas do **Deployment** foi mantida, não sendo realizada nenhuma alteração na escalabilidade horizontal. Dessa forma, a **API FastAPI** retornou à configuração original de recursos computacionais, encerrando os testes de escalabilidade vertical.
+
+A instalação e configuração do **Metrics Server** foram concluídas com sucesso, permitindo a coleta de métricas de utilização de **CPU** e memória dos **Nodes** e **Pods**. 
+
+**As primeiras medições identificaram o MLflow como o componente de maior consumo de memória e demonstraram que todos os Pods da aplicação estão concentrados no `desktop-worker`.**
 
 A inspeção do **Worker Node** permitiu conhecer a capacidade computacional disponível para executar os componentes da arquitetura **MLOps.**
 Essa análise é importante antes de configurar a escalabilidade vertical, pois os recursos definidos para os containers precisam ser compatíveis com a capacidade disponível no cluster.
 
-A próxima etapa consiste em verificar o consumo atual de CPU e memória dos Nodes e Pods, para então definir configurações adequadas de `requests` e `limits` nos Deployments.
+
+
+
+
+
