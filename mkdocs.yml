@@ -65,5 +65,8 @@ nav:
       - Migration Data MLflow: migration_mlflow.md
       - Migration DataBase API: migration_db_api.md
       - Correção dos Artefatos do MLflow: correction_artefacts_mlflow.md
-      - Deployment e Service: deployment_kuber.md
+      - Deployment & Service: 
+           - Overview: deployment_kuber.md
+           - Mlflow: deploy_service_mlflow.md
+           - API: deploy_service_api.md
       - Escalabilidade: scalability.md
