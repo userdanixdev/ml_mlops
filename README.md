@@ -165,13 +165,6 @@ ml_mlops/
 
 > Não incluí .venv,  `__pycache__` e arquivos .pyc, pois são dependências e arquivos temporários, não componentes da arquitetura lógica do projeto.
 
-## Autor
-
-**Daniel Martins França**
-
-- GitHub: [@userdanixdev](https://github.com/userdanixdev)
-- Repositório: [ml_mlops](https://github.com/userdanixdev/ml_mlops)
-
 ## Como Executar o Projeto
 
 A aplicação pode ser executada de duas maneiras: por **Docker Compose** (recomendado), utilizando imagens publicadas no **Docker Hub**, ou localmente com **Poetry**, para desenvolvimento e execução dos componentes do pipeline.
@@ -320,3 +313,9 @@ poetry run uvicorn mlops.api.main:app \
 2. O caminho **migration/data/mlrun**s no modo local deve ser compatível com a configuração de armazenamento de artefatos utilizada pela **API.**
 3. O comando de inicialização local do **MLflow** pressupõe que **migration/data/** já exista.
 
+## Autor
+
+**Daniel Martins França**
+
+- GitHub: [@userdanixdev](https://github.com/userdanixdev)
+- Repositório: [ml_mlops](https://github.com/userdanixdev/ml_mlops)
