@@ -62,7 +62,7 @@ Os campos são definidos como numéricos por meio de **`FiniteFloat`**, que acei
 
 O **MLflow** continua sendo utilizado como componente responsável pelo gerenciamento e versionamento do modelo.
 
-A API utiliza o modelo registrado no Model Registry por meio do alias `champion`, evitando manter uma cópia independente do artefato de inferência. A versão associada ao alias é recuperada por meio do `MlflowClient`, enquanto o modelo é carregado utilizando `mlflow.pyfunc.load_model()`.
+A **API** utiliza o modelo registrado no **Model Registry** por meio do alias **`champion`**, evitando manter uma cópia independente do artefato de inferência. A versão associada ao alias é recuperada por meio do **`MlflowClient`**, enquanto o modelo é carregado utilizando **`mlflow.pyfunc.load_model()`**.
 
 
 Confira a documentação técnica completa aqui:
