@@ -8,7 +8,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes&logoColor=white)
 
-# Projeto MLOps — Breast Cancer Wisconsin
+# Projeto MLOps - Breast Cancer Wisconsin
 
 Este projeto implementa um pipeline de **Machine Learning** com práticas de **MLOps**, abrangendo as principais etapas do ciclo de vida de um modelo: desde a preparação dos dados e treinamento até o versionamento, monitoramento e disponibilização de inferências.
 
