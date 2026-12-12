@@ -165,10 +165,6 @@ ml_mlops/
 
 > Não incluí .venv,  `__pycache__` e arquivos .pyc, pois são dependências e arquivos temporários, não componentes da arquitetura lógica do projeto.
 
-## Considerações Finais
-
-*O projeto permitiu aplicar, de forma prática, conceitos fundamentais de Machine Learning e MLOps, integrando diferentes ferramentas ao longo do ciclo de vida de um modelo. A utilização de Docker e Kubernetes possibilitou avançar para a implantação e o gerenciamento dos serviços em containers, explorando também conceitos de orquestração e escalabilidade. Além de consolidar conhecimentos técnicos, o projeto demonstra como estruturar uma solução de Machine Learning considerando aspectos importantes para ambientes de produção, como organização, rastreabilidade, reprodutibilidade e escalabilidade.*
-
 ## Autor
 
 **Daniel Martins França**
@@ -178,13 +174,13 @@ ml_mlops/
 
 ## Como Executar o Projeto
 
-A aplicação pode ser executada de duas maneiras: por **Docker Compose** (recomendado), utilizando imagens publicadas no Docker Hub, ou localmente com **Poetry**, para desenvolvimento e execução dos componentes do pipeline.
+A aplicação pode ser executada de duas maneiras: por **Docker Compose** (recomendado), utilizando imagens publicadas no **Docker Hub**, ou localmente com **Poetry**, para desenvolvimento e execução dos componentes do pipeline.
 
 ### 1. Execução com Docker Compose (Recomendada)
 
 **Pré-requisitos:**
 - [Git](https://git-scm.com/)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e em execução.
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/): instalado e em execução.
 
 **1. Clone o repositório:**
 
@@ -205,7 +201,7 @@ O Docker Compose inicializará dois containers:
 - **MLflow:** gerenciamento de experimentos, métricas, artefatos e Model Registry.
 - **FastAPI:** disponibilização do modelo registrado para realização de predições.
 
-As imagens são obtidas diretamente do Docker Hub, dispensando a necessidade de executar novamente o treinamento dos modelos.
+> As imagens são obtidas diretamente do Docker Hub, dispensando a necessidade de executar novamente o treinamento dos modelos.
 
 **3. Acesse os serviços:**
 
@@ -245,9 +241,9 @@ docker compose down
 
 ---
 
-### 📦 Imagens Docker (Docker Hub)
+### Imagens Docker (Docker Hub)
 
-As imagens da aplicação estão publicadas no Docker Hub e podem ser baixadas individualmente, sem necessidade de clonar o repositório.
+As imagens da aplicação estão publicadas no **Docker Hub** e podem ser baixadas individualmente, sem necessidade de clonar o repositório.
 
 **Repositório:** [project_mlops_mlflow_project_cancer](https://hub.docker.com/r/danielmartinsfranca/project_mlops_mlflow_project_cancer)
 
@@ -266,7 +262,7 @@ docker pull danielmartinsfranca/project_mlops_mlflow_project_cancer:api
 
 **Após o download, as imagens ficam disponíveis localmente no Docker e podem ser utilizadas pelo Docker Compose para inicializar os serviços.**
 
-**Uma distinção importante:** baixar as imagens individualmente não é suficiente para executar toda a aplicação. O MLflow e a API dependem das configurações de rede, variáveis de ambiente e persistência definidas no compose.yaml.
+**Uma distinção importante:** *baixar as imagens individualmente não é suficiente para executar toda a aplicação. O **MLflow e a API** dependem das configurações de rede, variáveis de ambiente e persistência definidas no compose.yaml.*
 
 ### 2. Execução Local com Poetry (Desenvolvimento)
 
@@ -318,11 +314,9 @@ poetry run uvicorn mlops.api.main:app \
 - API: http://localhost:8001/docs
 - MLflow: http://localhost:5000
 
-**Observação:** A execução local utiliza o código-fonte do projeto e requer a configuração adequada dos diretórios de persistência e das variáveis de ambiente. Para conhecer e testar a aplicação completa, recomenda-se utilizar Docker Compose.
+**Observação:** *A execução local utiliza o código-fonte do projeto e requer a configuração adequada dos diretórios de persistência e das variáveis de ambiente. Para conhecer e testar a aplicação completa, recomenda-se utilizar **Docker Compose**.*
 
-Um detalhe que precisamos validar
-Antes de considerar o README definitivamente fechado, há três pontos técnicos:
-1. O comando uvicorn mlops.api.main:app pressupõe que o Poetry disponibilize o pacote src/mlops no ambiente Python.
-2. O caminho migration/data/mlruns no modo local deve ser compatível com a configuração de armazenamento de artefatos utilizada pela API.
-3. O comando de inicialização local do MLflow pressupõe que migration/data/ já exista.
-Minha sugestão: manter o Docker Compose como caminho principal para recrutadores e visitantes. O Poetry fica como alternativa para desenvolvedores que desejam explorar o código, modificar os modelos e executar o pipeline.
+1. O comando **uvicorn mlops.api.main:app** pressupõe que o **Poetry** disponibilize o pacote **src/mlops** no ambiente Python.
+2. O caminho **migration/data/mlrun**s no modo local deve ser compatível com a configuração de armazenamento de artefatos utilizada pela **API.**
+3. O comando de inicialização local do **MLflow** pressupõe que **migration/data/** já exista.
+
