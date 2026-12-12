@@ -2,7 +2,7 @@
 
 Nesta etapa, foi realizada a comparação de desempenho entre os modelos **Random Forest** e **Logistic Regression**, utilizando as métricas obtidas durante a avaliação dos modelos.
 
-Os resultados foram armazenados no arquivo `reports/model_metrics.csv`, permitindo que os gráficos fossem gerados sem a necessidade de executar novamente as previsões ou carregar os modelos salvos em Joblib.
+Os resultados foram armazenados no arquivo `reports/model_metrics.csv`, permitindo que os gráficos fossem gerados sem a necessidade de executar novamente as previsões ou carregar os modelos salvos em **Joblib.**
 
 O primeiro gráfico apresenta a comparação das seguintes métricas:
 
@@ -15,13 +15,13 @@ O primeiro gráfico apresenta a comparação das seguintes métricas:
 
 ## Desempenho da classe Malignant
 
-Este gráfico apresenta a comparação de Precision, Recall e F1-score para a classe `malignant`, correspondente aos casos malignos.
+*Este gráfico apresenta a comparação de Precision, Recall e F1-score para a classe `malignant`, correspondente aos casos malignos.*
 
 ![Comparação da classe malignant](images/malignant_comparison.png)
 
 ## Desempenho da classe Benign
 
-Este gráfico apresenta a comparação de Precision, Recall e F1-score para a classe `benign`, correspondente aos casos benignos.
+*Este gráfico apresenta a comparação de **Precision**, **Recall** e **F1-score** para a classe `benign`, correspondente aos casos benignos.*
 
 ![Comparação da classe benign](images/benign_comparison.png)
 

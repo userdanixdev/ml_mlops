@@ -48,16 +48,11 @@
 
 ## Interpretação
 
-O teste Kolmogorov-Smirnov (KS) foi utilizado para comparar
-as distribuições dos dados de referência e dos dados simulados.
-
-Features com p-value inferior a 0.05 foram classificadas
-como apresentando evidência estatística de Data Drift.
+O teste **Kolmogorov-Smirnov (KS)** foi utilizado para comparar as distribuições dos dados de referência e dos dados simulados. Features com **p-value** inferior a **0.05** foram classificadas como apresentando evidência estatística de **Data Drift.**
 
 ![ks_statistic](images/ks_statistics.png)
 
-Este resultado indica diferença estatística entre as distribuições,
-não necessariamente impacto prático ou degradação do modelo.
+> Este resultado indica diferença estatística entre as distribuições, não necessariamente impacto prático ou degradação do modelo.
 
 Confira a documentação técnica completa aqui:
 

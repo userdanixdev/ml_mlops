@@ -1,14 +1,14 @@
 # RandomizedSearchCV
 
-O `RandomizedSearchCV`, disponibilizado pelo **Scikit-learn**, é uma técnica de otimização de hiperparâmetros que realiza uma busca aleatória por combinações de configurações dentro de um espaço de busca previamente definido.
+O **`RandomizedSearchCV`**, disponibilizado pelo **Scikit-learn**, é uma técnica de otimização de hiperparâmetros que realiza uma busca aleatória por combinações de configurações dentro de um espaço de busca previamente definido.
 
-Diferentemente de uma busca exaustiva, que avalia todas as combinações possíveis, o `RandomizedSearchCV` seleciona uma quantidade determinada de combinações, permitindo explorar diferentes configurações com menor custo computacional.
+Diferentemente de uma busca exaustiva, que avalia todas as combinações possíveis, o **`RandomizedSearchCV`** seleciona uma quantidade determinada de combinações, permitindo explorar diferentes configurações com menor custo computacional.
 
-Neste projeto, a técnica foi aplicada ao algoritmo `Random Forest`, buscando identificar uma configuração com melhor capacidade de classificação para o dataset `Breast Cancer Wisconsin.`
+Neste projeto, a técnica foi aplicada ao algoritmo **`Random Forest`**, buscando identificar uma configuração com melhor capacidade de classificação para o dataset **`Breast Cancer Wisconsin.`**
 
 ## Configurações utilizadas
 
-A implementação utiliza as seguintes configurações:
+*A implementação utiliza as seguintes configurações:*
 
 - **Random Forest:** algoritmo selecionado para a otimização.
 - **Espaço de busca:** conjunto de valores possíveis para os hiperparâmetros.
@@ -31,13 +31,11 @@ O projeto utiliza o F1-score macro como critério de seleção.
 
 ![scores](images/randomized_search_scores.png)
 
-Essa métrica calcula o F1-score individualmente para cada classe e realiza uma média simples entre elas, atribuindo o mesmo peso às classes `malignant` e `benign`.
+> Essa métrica calcula o F1-score individualmente para cada classe e realiza uma média simples entre elas, atribuindo o mesmo peso às classes `malignant` e `benign`.
 
 ## Avaliação do melhor modelo
 
-Após a execução da busca, o atributo `best_estimator_` retorna o modelo configurado com os melhores hiperparâmetros encontrados.
-
-Esse modelo é avaliado utilizando o conjunto de teste, que permanece separado dos dados utilizados durante a otimização.
+Após a execução da busca, o atributo **`best_estimator_`** retorna o modelo configurado com os melhores hiperparâmetros encontrados. Esse modelo é avaliado utilizando o conjunto de teste, que permanece separado dos dados utilizados durante a otimização.
 
 Para essa avaliação, são calculadas métricas como:
 
@@ -51,17 +49,17 @@ Para essa avaliação, são calculadas métricas como:
 
 ![avaliaçao_melhor_modelo](images/randomized_search_best_metrics.png)
 
-## Persistência do modelo com Joblib
+## **Persistência do modelo com Joblib**
 
-Após a otimização e avaliação, o melhor modelo é persistido utilizando a biblioteca Joblib.
+Após a otimização e avaliação, o melhor modelo é persistido utilizando a biblioteca **Joblib.**
 
-O Joblib permite serializar objetos Python, incluindo modelos treinados do Scikit-learn, possibilitando armazená-los em disco e recuperá-los posteriormente sem a necessidade de executar novamente todo o treinamento.
+O **Joblib** permite serializar objetos **Python**, incluindo modelos treinados do **Scikit-learn,** possibilitando armazená-los em disco e recuperá-los posteriormente sem a necessidade de executar novamente todo o treinamento.
 
 O modelo otimizado é salvo com identificação própria:
 
 `models/model_3_random_forest_optimized.joblib`
 
-Essa organização mantém os modelos baseline separados do modelo otimizado e facilita sua utilização nas próximas etapas do pipeline.
+>>> Essa organização mantém os modelos baseline separados do modelo otimizado e facilita sua utilização nas próximas etapas do pipeline.
 
 **A persistência também contribui para a reprodutibilidade, permitindo reutilizar o modelo treinado em processos de inferência e implantação.**
 
@@ -71,9 +69,9 @@ As métricas de avaliação são armazenadas no arquivo:
 
 `reports/model_metrics.csv`
 
-O arquivo utiliza formato CSV para organizar os resultados de diferentes modelos em uma estrutura tabular. A implementação utiliza uma função compartilhada para salvar as métricas, identificando cada modelo pelo nome. Caso já exista um registro com a mesma identificação, ele é atualizado, preservando os resultados dos demais modelos.
+O arquivo utiliza formato **CSV** para organizar os resultados de diferentes modelos em uma estrutura tabular. A implementação utiliza uma função compartilhada para salvar as métricas, identificando cada modelo pelo nome. Caso já exista um registro com a mesma identificação, ele é atualizado, preservando os resultados dos demais modelos.
 
-Essa abordagem permite manter em um único arquivo os resultados dos modelos baseline e otimizados.
+**Essa abordagem permite manter em um único arquivo os resultados dos modelos baseline e otimizados.**
 
 > O CSV também serve como fonte de dados para a geração de gráficos comparativos, permitindo visualizar a evolução das métricas ao longo do desenvolvimento.
 
@@ -83,11 +81,9 @@ Além das métricas finais, os resultados completos da busca são armazenados em
 
 `reports/optimization/randomized_search_results.csv`
 
-Esse arquivo é gerado a partir do atributo `cv_results_` do `RandomizedSearchCV.`
+Esse arquivo é gerado a partir do atributo **`cv_results_`** do **`RandomizedSearchCV.`** Ele contém informações sobre as combinações de hiperparâmetros avaliadas, suas pontuações de validação e os tempos de execução. Com esses dados, é possível realizar análises adicionais e construir visualizações para comparar as configurações testadas.
 
-Ele contém informações sobre as combinações de hiperparâmetros avaliadas, suas pontuações de validação e os tempos de execução. Com esses dados, é possível realizar análises adicionais e construir visualizações para comparar as configurações testadas.
-
-A separação entre o CSV de métricas finais e o CSV de resultados da busca permite atender a duas necessidades diferentes:
+A separação entre o **CSV** de métricas finais e o **CSV** de resultados da busca permite atender a duas necessidades diferentes:
 
 - Comparar o desempenho dos modelos treinados.
 - Investigar o comportamento das combinações de hiperparâmetros durante a otimização.
@@ -110,9 +106,7 @@ O relatório reúne informações relevantes do processo, como:
 
 ## Saída no terminal
 
-Durante a execução, o parâmetro `verbose = 2` apresenta o andamento das avaliações realizadas pelo RandomizedSearchCV.
-
-Ao final, também são exibidas informações sobre os melhores hiperparâmetros e as métricas de avaliação.
+Durante a execução, o parâmetro **`verbose = 2`** apresenta o andamento das avaliações realizadas pelo **RandomizedSearchCV.** Ao final, também são exibidas informações sobre os melhores hiperparâmetros e as métricas de avaliação.
 
 Dessa forma, o projeto mantém três formas complementares de disponibilizar os resultados:
 
@@ -132,20 +126,6 @@ A implementação mantém os arquivos gerados em diretórios específicos:
 | `reports/optimization/randomized_search_report.md` | Relatório detalhado da execução |
 
 *Essa organização separa os artefatos do treinamento, os resultados da otimização e a documentação, facilitando a manutenção e a evolução do pipeline.*
-
-## Integração com o fluxo MLOps
-
-O `RandomizedSearchCV` representa uma etapa importante na evolução dos modelos desenvolvidos neste projeto.
-
-Os artefatos gerados serão utilizados nas etapas seguintes:
-
-- Comparação dos modelos baseline e otimizados.
-- Registro de parâmetros, métricas e artefatos no MLflow Tracking.
-- Seleção do modelo candidato para registro.
-- Versionamento do modelo no MLflow Model Registry.
-- Preparação do modelo para disponibilização por meio de uma API.
-
-> Assim, a otimização passa a fazer parte de um fluxo estruturado, no qual treinamento, avaliação, persistência e documentação são tratados de maneira organizada e reproduzível.
 
 Acesse a documentação técnica:
 

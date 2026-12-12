@@ -1,6 +1,6 @@
 # MLflow Tracking
 
-O `MLflow Tracking` é utilizado para registrar, organizar e acompanhar os experimentos de `Machine Learning` desenvolvidos no projeto. Ele organiza as execuções de Machine Learning por meio de **Experiments** e **Runs.**
+O **`MLflow Tracking`** é utilizado para registrar, organizar e acompanhar os experimentos de `Machine Learning` desenvolvidos no projeto. Ele organiza as execuções de **Machine Learning** por meio de **Experiments** e **Runs.**
 
 ### Experiments
 
@@ -61,9 +61,9 @@ Neste projeto, foram registradas métricas como:
 
 ### Artifacts
 
-Os artefatos são arquivos associados a cada `Run.`
+Os artefatos são arquivos associados a cada **`Run.`**
 
-Neste projeto, foram registrados:
+Neste projeto, foram registrados os seguintes artefatos:
 
 - Modelos no formato MLflow Scikit-learn;
 - Arquivos Joblib originais;
@@ -73,7 +73,7 @@ Neste projeto, foram registrados:
 
 *Nesta etapa, o objetivo foi centralizar os resultados dos modelos baseline e dos modelos otimizados, permitindo acompanhar seus parâmetros, métricas de avaliação, arquivos gerados e versões dos modelos registrados.*
 
-Foram registrados quatro modelos:
+Também foram registrados quatro modelos:
 
 - Random Forest Baseline;
 - Logistic Regression Baseline;
@@ -88,9 +88,7 @@ Foram registrados quatro modelos:
 
 ## Inicialização do Tracking
 
-A implementação do Tracking foi desenvolvida em um módulo independente, mantendo separadas as responsabilidades de treinamento, otimização e rastreamento.
-
-A configuração foi implementada no módulo `src/mlops/tracking/mlflow_config.py` e a função `configure_mlflow()` centraliza essas configurações e é reutilizada pelo script de registro dos modelos.
+A implementação do **Tracking** foi desenvolvida em um módulo independente, mantendo separadas as responsabilidades de treinamento, otimização e rastreamento. A configuração foi implementada no módulo **`src/mlops/tracking/mlflow_config.py`** e a função **`configure_mlflow()`** centraliza essas configurações e é reutilizada pelo script de registro dos modelos.
 
 Para inicializar a configuração:
 
@@ -108,14 +106,13 @@ poetry run mlflow ui --backend-store-uri sqlite:///mlflow_project_cancer.db
 
 *A interface permite acompanhar as execuções, visualizar métricas, parâmetros e artefatos associados a cada Run.*
 
-## Registro dos modelos no MLflow
+## **Registro dos modelos no MLflow**
 
 O registro dos experimentos foi implementado em:
 
 `src/mlops/tracking/register_optimization.py`
 
-*Esse módulo centraliza o processo de registro dos quatro modelos.
-Uma característica importante da implementação é que ela não executa novamente os treinamentos ou as otimizações. Os modelos já treinados são carregados por meio do `Joblib`, enquanto as métricas e os resultados são recuperados dos arquivos produzidos nas etapas anteriores do pipeline.*
+*Esse módulo centraliza o processo de registro dos quatro modelos. Uma característica importante da implementação é que ela não executa novamente os treinamentos ou as otimizações. Os modelos já treinados são carregados por meio do **`Joblib`**, enquanto as métricas e os resultados são recuperados dos arquivos produzidos nas etapas anteriores do pipeline.*
 
 O **Joblib** permite recuperar os modelos previamente treinados:
 ```python
@@ -157,7 +154,7 @@ best_row = results.loc[
 best_params = ast.literal_eval(best_row["params"])
 ```
 
-O campo `params` contém a combinação de hiperparâmetros avaliada em cada candidato. E a conversão com `ast.literal_eval()` permite recuperar essa combinação como um dicionário Python.
+O campo **`params`** contém a combinação de hiperparâmetros avaliada em cada candidato. E a conversão com **`ast.literal_eval()`** permite recuperar essa combinação como um dicionário **Python.**
 
 > Assim, o registro utiliza os melhores parâmetros encontrados sem executar novamente o `RandomizedSearchCV` ou o `HalvingGridSearchCV`.
 
@@ -167,9 +164,7 @@ As métricas de teste são recuperadas do arquivo:
 
 `reports/model_metrics.csv`
 
-A função `get_test_metrics()` seleciona a linha correspondente ao modelo e prepara os valores para registro `mlflow.log_metrics(metrics)`
-
-Os nomes das métricas recebem o prefixo `test_`, identificando que representam a avaliação no conjunto de teste.
+A função **`get_test_metrics()`** seleciona a linha correspondente ao modelo e prepara os valores para registro **`mlflow.log_metrics(metrics)`**. Os nomes das métricas recebem o prefixo **`test_`**, identificando que representam a avaliação no conjunto de teste.
 
 Exemplos:
 
@@ -185,7 +180,7 @@ test_benign_f1_score.
 
 ### Registro dos modelos e artefatos
 
-Os modelos são registrados no formato Scikit-learn do MLflow:
+Os modelos são registrados no formato **Scikit-learn** do **MLflow**:
 
 ```python
 mlflow.sklearn.log_model(
@@ -199,7 +194,7 @@ mlflow.sklearn.log_model(
 
 *O formato `MLflow Scikit-learn` permite armazenar o modelo com as informações necessárias para sua utilização posterior por meio da integração do MLflow.*
 
-Também é mantido o arquivo Joblib original:
+Também é mantido o arquivo **Joblib** original:
 
 ```python
 mlflow.log_artifact(
@@ -208,9 +203,9 @@ mlflow.log_artifact(
 )
 ```
 
-Os relatórios, CSVs e gráficos são registrados por meio de mlflow.`log_artifact().` E assim, essa implementação permite manter tanto o modelo no formato MLflow quanto uma cópia do arquivo original utilizado no projeto.
+Os **relatórios**, **CSVs** e **gráficos** são registrados por meio de **`mlflow.log_artifact().`** E assim, essa implementação permite manter tanto o modelo no formato **MLflow** quanto uma cópia do arquivo original utilizado no projeto.
 
-> **Observação de segurança**: durante a implementação, o MLflow identificou o tipo `sklearn.tree._tree.Tree` como não confiável na serialização com Skops. Como os modelos são produzidos pelo próprio projeto e sua origem é conhecida, esse tipo específico foi explicitamente autorizado por meio de skops_trusted_types.
+> **Observação de segurança**: durante a implementação, o **MLflow** identificou o tipo **`sklearn.tree._tree.Tree`** como não confiável na serialização com **Skops**. Como os modelos são produzidos pelo próprio projeto e sua origem é conhecida, esse tipo específico foi explicitamente autorizado por meio de **skops_trusted_types.**
 
 ### Registro dos modelos baseline
 
@@ -218,11 +213,11 @@ Os modelos baseline representam as referências iniciais de desempenho do projet
 
 ### 1.Random Forest Baseline
 
-O modelo foi carregado em `models/model_1_random_forest.joblib` e as métricas de teste foram recuperadas do arquivo geral de avaliação.
+O modelo foi carregado em **`models/model_1_random_forest.joblib`** e as métricas de teste foram recuperadas do arquivo geral de avaliação.
 
 ### 2. Logistic Regression Baseline
 
-O modelo utiliza um Pipeline do Scikit-learn com padronização das variáveis e classificação logística. O modelo foi carregado em `models/model_2_logistic_regression.joblib` e o registro preserva o Pipeline completo, incluindo o StandardScaler e o classificador.
+O modelo utiliza um **Pipeline** do **Scikit-learn** com padronização das variáveis e classificação logística. O modelo foi carregado em **`models/model_2_logistic_regression.joblib`** e o registro preserva o **Pipeline** completo, incluindo o **StandardScaler** e o classificador.
 
 ### Os modelos otimizados
 
@@ -230,16 +225,16 @@ Após o treinamento dos modelos baseline, foram aplicadas duas técnicas de otim
 
 ### RandomizedSearchCV
 
-O `RandomizedSearchCV` realiza uma busca aleatória por combinações de hiperparâmetros dentro dos espaços definidos. O modelo otimizado foi carregado em `models/model_3_random_forest_optimized.joblib` e os resultados foram recuperados em reports: `reports/optimization/randomized_search_results.csv`. O relatório e os gráficos associados também foram registrados como artefatos e a melhor pontuação de F1 Macro na validação cruzada foi:
-`0,9554`
+O **`RandomizedSearchCV`** realiza uma busca aleatória por combinações de hiperparâmetros dentro dos espaços definidos. O modelo otimizado foi carregado em **`models/model_3_random_forest_optimized.joblib`** e os resultados foram recuperados em reports: **`reports/optimization/randomized_search_results.csv`**. O relatório e os gráficos associados também foram registrados como artefatos e a melhor pontuação de F1 Macro na validação cruzada foi:
+**`0,9554`**
 
 ### HalvingGridSearchCV
 
-O `HalvingGridSearchCV` utiliza uma estratégia de busca sucessiva, eliminando candidatos com resultados inferiores e direcionando mais recursos aos candidatos que apresentam melhor desempenho.O modelo otimizado foi carregado em `models/model_4_random_forest_halving_optimized.joblib`. Os resultados foram recuperados em `reports/optimization/halving_search_results.csv`
+O **`HalvingGridSearchCV`** utiliza uma estratégia de busca sucessiva, eliminando candidatos com resultados inferiores e direcionando mais recursos aos candidatos que apresentam melhor desempenho.O modelo otimizado foi carregado em **`models/model_4_random_forest_halving_optimized.joblib`**. Os resultados foram recuperados em **`reports/optimization/halving_search_results.csv`**
 
-Também foram registrados o relatório e os gráficos que representam as iterações, os candidatos e os recursos utilizados. A melhor pontuação de F1 Macro na validação cruzada foi `0,9464`
+Também foram registrados o relatório e os gráficos que representam as iterações, os candidatos e os recursos utilizados. A melhor pontuação de **F1 Macro** na validação cruzada foi **`0,9464`**
 
-> Após o registro, o experimento passou a conter quatro Runs independentes. Dessa forma as métricas de teste mostram que a **Regressão Logística** baseline apresentou a maior acurácia entre os quatro modelos.
+> Após o registro, o experimento passou a conter quatro **Runs** independentes. Dessa forma as métricas de teste mostram que a **Regressão Logística** baseline apresentou a maior acurácia entre os quatro modelos.
 
 *Os dois **Random Forest** otimizados apresentaram a mesma acurácia no conjunto de teste, embora tenham sido encontrados por técnicas de otimização diferentes. O **RandomizedSearchCV** apresentou a maior pontuação média de F1 Macro na validação cruzada entre as duas buscas.*
 
@@ -250,15 +245,15 @@ O registro dos quatro modelos é executado por meio do comando:
 poetry run python src/mlops/tracking/register_optimization.py
 ```
 
-A função `main()`  executa as seguintes operações:
+A função **`main()`**  executa as seguintes operações:
 
-- Configura a conexão com o MLflow Tracking.
-- Registra o Random Forest baseline.
-- Registra a Logistic Regression baseline.
-- Registra o modelo otimizado pelo RandomizedSearchCV.
-- Registra o modelo otimizado pelo HalvingGridSearchCV.
+- Configura a conexão com o **MLflow Tracking.**
+- Registra o **Random Forest** baseline.
+- Registra a **Logistic Regression** baseline.
+- Registra o modelo otimizado pelo **RandomizedSearchCV.**
+- Registra o modelo otimizado pelo **HalvingGridSearchCV.**
 
-Cada modelo é registrado em um Run independente dentro do experimento `Breast Cancer Wisconsin.`
+**Cada modelo é registrado em um Run independente dentro do experimento `Breast Cancer Wisconsin.`**
 
 > Cada nova execução do script cria novos Runs, preservando o histórico das execuções anteriores.
 
@@ -276,23 +271,23 @@ Na interface, o experimento `Breast Cancer Wisconsin` apresenta os quatro Runs r
 
 É importante diferenciar o Tracking do Model Registry.
 
-- MLflow Tracking
+- **MLflow Tracking**
 
 Responsável pelo acompanhamento dos experimentos, registrando parâmetros, métricas, Runs e artefatos.
 
-- MLflow Model Registry
+- **MLflow Model Registry**
 
 Responsável pelo gerenciamento do ciclo de vida dos modelos, incluindo versionamento, organização e controle dos modelos selecionados para utilização.
 
-> Nesta etapa, foi implementado o MLflow Tracking e os modelos foram registrados como modelos MLflow associados aos Runs. O próximo passo será trabalhar com o Model Registry para organizar as versões e selecionar o modelo que seguirá para implantação.
+> Nesta etapa, foi implementado o **MLflow Tracking** e os modelos foram registrados como modelos **MLflow** associados aos **Runs**. O próximo passo será trabalhar com o **Model Registry** para organizar as versões e selecionar o modelo que seguirá para implantação.
 
 ### Considerações
 
-A implementação do `MLflow Tracking` permitiu centralizar os resultados das etapas de treinamento e otimização do projeto. Os quatro modelos foram registrados individualmente, preservando seus parâmetros, métricas, modelos e artefatos associados.
+A implementação do **`MLflow Tracking`** permitiu centralizar os resultados das etapas de treinamento e otimização do projeto. Os quatro modelos foram registrados individualmente, preservando seus parâmetros, métricas, modelos e artefatos associados.
 
 A utilização do **MLflow** também reduziu a necessidade de desenvolver manualmente uma estrutura de rastreamento de experimentos, permitindo que os módulos de treinamento, otimização e avaliação permaneçam independentes.
 
-Com essa etapa concluída, o projeto passa a ter uma estrutura de acompanhamento experimental mais organizada e preparada para avançar ao **MLflow Model Registry**, monitoramento de **Data Drift** e implantação da **API** de predição.
+> Com essa etapa concluída, o projeto passa a ter uma estrutura de acompanhamento experimental mais organizada e preparada para avançar ao **MLflow Model Registry**, monitoramento de **Data Drift** e implantação da **API** de predição.
 
 *Para consulta do material técnico completo clique aqui:*
 

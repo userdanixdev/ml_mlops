@@ -4,11 +4,11 @@ O **MLflow Model Registry** é responsável pelo gerenciamento centralizado dos 
 
 Enquanto o **Tracking** mantém o histórico de experimentos, parâmetros, métricas, artefatos e execuções (*Runs*), o **Registry** permite organizar os modelos em versões, acompanhar sua origem e controlar seu ciclo de vida.
 
-Nesta etapa do projeto, os modelos registrados durante o processo de treinamento e otimização são encaminhados ao **Model Registry**, sem a necessidade de executar novamente os treinamentos.
+> Nesta etapa do projeto, os modelos registrados durante o processo de treinamento e otimização são encaminhados ao **Model Registry**, sem a necessidade de executar novamente os treinamentos.
 
 ## Arquitetura do Registry
 
-O projeto utiliza um único modelo lógico chamado `breast-cancer-classifier`, que mantém as diferentes versões dos modelos desenvolvidos.
+O projeto utiliza um único modelo lógico chamado **`breast-cancer-classifier`**, que mantém as diferentes versões dos modelos desenvolvidos.
 
 | Versão planejada | Modelo de origem |
 |---|---|
@@ -19,7 +19,7 @@ O projeto utiliza um único modelo lógico chamado `breast-cancer-classifier`, q
 
 **A numeração efetiva das versões é atribuída automaticamente pelo MLflow durante o registro.**
 
-O diagrama abaixo representa o processo de transferência dos modelos do `Tracking` para o `Registry.`
+O diagrama abaixo representa o processo de transferência dos modelos do **`Tracking`** para o **`Registry.`**
 
 ![Diagrama](images/mermaid-diagram.png)
 
@@ -39,18 +39,15 @@ MLFLOW_RUN_HALVING_SEARCH=seu_run_id
 
 *Os Run IDs são identificadores de rastreabilidade, não credenciais de autenticação. O uso do `.env` mantém a configuração local separada do código-fonte.*
 
-## register_models.py
+## Script: register_models.py
 
 `src/mlops/tracking/register_models.py`
 
-Recupera os modelos já logados no `Tracking` e registrá-los como versões no `Model Registry.`
+> Recupera os modelos já logados no `Tracking` e registrá-los como versões no `Model Registry.`
 
 ### Função `validate_run_ids()`
 
-Essa função verifica se todos os Run IDs necessários foram carregados corretamente.
-
-Caso alguma variável esteja ausente ou vazia, é gerado um `ValueError`, interrompendo a execução antes de iniciar o registro. 
-Isso evita que o processo seja executado com configurações incompletas.
+Essa função verifica se todos os **Run IDs** necessários foram carregados corretamente. Caso alguma variável esteja ausente ou vazia, é gerado um **`ValueError`**, interrompendo a execução antes de iniciar o registro. Isso evita que o processo seja executado com configurações incompletas.
 
 ### Função `register_model_version()`
 
@@ -103,27 +100,27 @@ A função `main()` coordena o processo de registro.
 
 Suas responsabilidades são:
 
-1. Carregar as variáveis do `.env`.
-2. Validar os Run IDs.
-3. Configurar o MLflow.
-4. Definir o Registry URI.
-5. Instanciar o `MlflowClient`.
+1. Carregar as variáveis do **`.env`.**
+2. Validar os **Run IDs.**
+3. Configurar o **MLflow.**
+4. Definir o **Registry URI.**
+5. Instanciar o **`MlflowClient`.**
 6. Percorrer o dicionário de modelos.
-7. Executar `register_model_version()` para cada modelo.
+7. Executar **`register_model_version()`** para cada modelo.
 
-O Registry utiliza o mesmo banco SQLite configurado para o Tracking:
+O Registry utiliza o mesmo banco **SQLite** configurado para o **Tracking:**
 
 ```text
 sqlite:///mlflow_project_cancer.db
 ```
 **Dessa maneira, o Tracking e o Registry compartilham o mesmo armazenamento local.**
 
-Com o ambiente configurado e os Run IDs disponíveis no `.env`, a execução é realizada a partir da raiz do projeto:
+Com o ambiente configurado e os **Run IDs** disponíveis no `.env`, a execução é realizada a partir da raiz do projeto:
 
 ```powershell
 poetry run python src/mlops/tracking/register_models.py
 ```
-O script processa os quatro modelos e cria as versões correspondentes no Registry.
+O script processa os quatro modelos e cria as versões correspondentes no **Registry.**
 
 ```
 = MLflow MODEL REGISTRY ==========
@@ -151,9 +148,9 @@ Created version '2' of model 'breast-cancer-classifier'.
 | Permite comparar experimentos. | Permite selecionar modelos para uso. |
 | Acompanha o desenvolvimento. | Gerencia o ciclo de vida dos modelos. |
 
-> Os dois componentes trabalham juntos: o Tracking fornece a origem e o histórico das execuções, enquanto o Registry organiza os modelos que poderão ser utilizados em ambientes posteriores.
+> Os dois componentes trabalham juntos: o **Tracking** fornece a origem e o histórico das execuções, enquanto o **Registry** organiza os modelos que poderão ser utilizados em ambientes posteriores.
 
-Ao concluir esta etapa, os quatro modelos desenvolvidos no projeto estarão centralizados no `MLflow Model Registry`, com versionamento e rastreabilidade até suas execuções originais. Isso estabelece a base para o gerenciamento do ciclo de vida do modelo e sua futura utilização no serviço de predição.
+Ao concluir esta etapa, os quatro modelos desenvolvidos no projeto estarão centralizados no **`MLflow Model Registry`**, com versionamento e rastreabilidade até suas execuções originais. Isso estabelece a base para o gerenciamento do ciclo de vida do modelo e sua futura utilização no serviço de predição.
 
 Conslte a documentação técnica aqui:
 

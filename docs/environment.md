@@ -4,7 +4,7 @@
 
 O ambiente de desenvolvimento foi configurado utilizando **Python** e **Poetry**, ferramenta responsável pelo gerenciamento das dependências e pelo controle das versões das bibliotecas utilizadas no projeto.
 
-O Poetry permite organizar as dependências principais e as ferramentas de desenvolvimento em grupos separados, facilitando a manutenção e a reprodução do ambiente.
+> O **Poetry** permite organizar as dependências principais e as ferramentas de desenvolvimento em grupos separados, facilitando a manutenção e a reprodução do ambiente.
 
 ### Dependências principais
 
@@ -30,5 +30,5 @@ poetry add numpy pandas scikit-learn matplotlib seaborn mlflow fastapi "uvicorn[
 
 ### Considerações
 
-O Poetry mantém as configurações e versões das dependências nos arquivos `pyproject.toml` e `poetry.lock`, contribuindo para a organização e a reprodutibilidade do ambiente de desenvolvimento.
+O **Poetry** mantém as configurações e versões das dependências nos arquivos `pyproject.toml` e `poetry.lock`, contribuindo para a organização e a reprodutibilidade do ambiente de desenvolvimento.
 

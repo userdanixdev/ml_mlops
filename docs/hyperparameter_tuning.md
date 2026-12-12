@@ -1,8 +1,8 @@
 # Otimização de Hiperparâmetros
 
-A otimização de hiperparâmetros é uma etapa do desenvolvimento de modelos de Machine Learning que busca encontrar as melhores configurações possíveis para um algoritmo, com o objetivo de melhorar seu desempenho preditivo.
+A otimização de hiperparâmetros é uma etapa do desenvolvimento de modelos de **Machine Learning** que busca encontrar as melhores configurações possíveis para um algoritmo, com o objetivo de melhorar seu desempenho preditivo.
 
-Diferentemente dos parâmetros internos, que são aprendidos durante o processo de treinamento, os hiperparâmetros são definidos pelo desenvolvedor ou selecionados por métodos de busca.
+> Diferentemente dos parâmetros internos, que são aprendidos durante o processo de treinamento, os hiperparâmetros são definidos pelo desenvolvedor ou selecionados por métodos de busca.
 
 No caso do algoritmo **Random Forest**, alguns exemplos de hiperparâmetros são:
 
@@ -41,9 +41,7 @@ Neste projeto, serão utilizados dois métodos de otimização disponibilizados 
 
 ### RandomizedSearchCV
 
-O `RandomizedSearchCV` seleciona aleatoriamente combinações de hiperparâmetros dentro de um espaço de busca definido.
-
-Em vez de testar todas as combinações possíveis, o método avalia uma quantidade determinada de configurações, utilizando validação cruzada para comparar os resultados.
+O `RandomizedSearchCV` seleciona aleatoriamente combinações de hiperparâmetros dentro de um espaço de busca definido. Em vez de testar todas as combinações possíveis, o método avalia uma quantidade determinada de configurações, utilizando validação cruzada para comparar os resultados.
 
 > Essa abordagem permite explorar espaços de busca maiores com um custo computacional potencialmente menor.
 
@@ -55,15 +53,11 @@ Inicialmente, avalia diversas combinações de hiperparâmetros utilizando uma q
 
 > Essa estratégia busca reduzir o custo computacional da otimização, concentrando os recursos nas configurações com maior potencial.
 
-Neste projeto, será utilizada a métrica **F1-score macro** como critério de seleção durante a otimização.
+*Neste projeto, será utilizada a métrica **F1-score macro** como critério de seleção durante a otimização.*
 
-O F1-score combina precisão (*precision*) e revocação (*recall*) em uma única medida.
+**O F1-score combina precisão (*precision*) e revocação (*recall*) em uma única medida.**
 
-A média macro calcula o F1-score de cada classe individualmente e depois realiza a média simples entre elas, atribuindo o mesmo peso às classes.
-
-Essa escolha permite avaliar o desempenho do modelo considerando igualmente as classes `malignant` e `benign`.
-
-Assim, a otimização de hiperparâmetros contribui para a construção de modelos mais consistentes e para a melhoria do processo de desenvolvimento.
+> A média macro calcula o **F1-score** de cada classe individualmente e depois realiza a média simples entre elas, atribuindo o mesmo peso às classes. Essa escolha permite avaliar o desempenho do modelo considerando igualmente as classes `malignant` e `benign`. Assim, a otimização de hiperparâmetros contribui para a construção de modelos mais consistentes e para a melhoria do processo de desenvolvimento.
 
 No contexto deste projeto, os resultados obtidos serão utilizados nas próximas etapas do pipeline:
 

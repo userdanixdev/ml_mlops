@@ -56,12 +56,7 @@ O **HalvingGridSearchCV** foi utilizado para otimizar o modelo `Random Forest` p
 
 ## Considerações finais
 
-O `HalvingGridSearchCV` realizou a otimização do **Random Forest**
-por meio da eliminação progressiva de combinações de hiperparâmetros.
-
-O melhor estimador encontrado foi avaliado no conjunto de teste,
-permitindo analisar seu desempenho em dados não utilizados durante
-o treinamento e a otimização.
+O **`HalvingGridSearchCV`** realizou a otimização do **Random Forest** por meio da eliminação progressiva de combinações de hiperparâmetros. O melhor estimador encontrado foi avaliado no conjunto de teste, permitindo analisar seu desempenho em dados não utilizados durante o reinamento e a otimização.
 
 Os resultados detalhados das avaliações estão disponíveis em:
 

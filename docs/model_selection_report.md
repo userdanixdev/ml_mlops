@@ -4,7 +4,7 @@
 
 ## Relatório Modelo de Seleção:
 
-Avaliar e comparar os modelos registrados no MLflow Model Registry, utilizando métricas do conjunto de teste e validação cruzada quando disponíveis, para fundamentar a seleção do candidato.
+Avaliar e comparar os modelos registrados no **MLflow Model Registry**, utilizando métricas do conjunto de teste e validação cruzada quando disponíveis, para fundamentar a seleção do candidato.
 
 Os modelos foram ordenados considerando os seguintes critérios, em ordem de prioridade:
 
@@ -30,20 +30,20 @@ A ordenação utiliza critérios hierárquicos, sem ponderação ou combinação
 
 ### Métricas do candidato selecionado
 
-- Recall Malignant: 0.9762
-- F1 Macro: 0.9812
-- Accuracy: 0.9825
-- CV F1 Macro: nan
+- **Recall Malignant: 0.9762**
+- **F1 Macro: 0.9812**
+- **Accuracy: 0.9825**
+- **CV F1 Macro: nan**
 
 ### Justificativa técnica
 
-O candidato foi selecionado por apresentar o maior Recall Malignant entre os modelos avaliados. Os critérios subsequentes, F1 Macro e Accuracy, foram utilizados como desempate, conforme a ordem de prioridade definida.
+O candidato foi selecionado por apresentar o maior **Recall** Malignant entre os modelos avaliados. Os critérios subsequentes, **F1 Macro** e **Accuracy**, foram utilizados como desempate, conforme a ordem de prioridade definida.
 
 ## Observações:
 
-- As métricas de teste foram recuperadas dos Runs registrados no MLflow Tracking.
-- CV F1 Macro está disponível somente para os modelos otimizados.
-- A ausência de CV F1 Macro nos modelos baseline não foi interpretada como desempenho nulo.
+- As métricas de teste foram recuperadas dos Runs registrados no **MLflow Tracking.**
+- **CV F1 Macro** está disponível somente para os modelos otimizados.
+- A ausência de **CV F1 Macro** nos modelos baseline não foi interpretada como desempenho nulo.
 - A seleção representa uma comparação entre os candidatos avaliados, não uma garantia de desempenho em dados futuros.
 - A seleção automática não substitui a validação de requisitos clínicos, análise de erros e avaliação em dados independentes.
 

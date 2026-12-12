@@ -2,9 +2,9 @@
 
 Após a conclusão das etapas de carregamento e pré-processamento dos dados, foi realizado o primeiro treinamento de um modelo de Machine Learning.
 
-O objetivo desta etapa é estabelecer um **baseline**, ou seja, um modelo de referência que permita avaliar o desempenho inicial do projeto e comparar experimentos futuros. Para isso, foi utilizado o algoritmo **Random Forest Classifier**, disponibilizado pela biblioteca Scikit-learn.
+O objetivo desta etapa é estabelecer um **baseline**, ou seja, um modelo de referência que permita avaliar o desempenho inicial do projeto e comparar experimentos futuros. Para isso, foi utilizado o algoritmo **Random Forest Classifier**, disponibilizado pela biblioteca **Scikit-learn.**
 
-O Random Forest é um algoritmo de aprendizado supervisionado baseado em um conjunto de árvores de decisão. Durante o treinamento, são construídas diversas árvores, cujas previsões são combinadas para determinar a classificação final. Essa abordagem permite obter um modelo robusto e adequado para problemas de classificação, como a identificação das classes presentes no dataset Breast Cancer Wisconsin.
+O **Random Forest** é um algoritmo de aprendizado supervisionado baseado em um conjunto de árvores de decisão. Durante o treinamento, são construídas diversas árvores, cujas previsões são combinadas para determinar a classificação final. Essa abordagem permite obter um modelo robusto e adequado para problemas de classificação, como a identificação das classes presentes no dataset **Breast Cancer Wisconsin.**
 
 > Além disso, o Random Forest não exige padronização das escalas das variáveis, diferentemente de outros algoritmos, como Regressão Logística e SVM.
 
@@ -42,9 +42,7 @@ def train_model(X_train, y_train):
 
 ## Avaliação do modelo
 
-A avaliação foi realizada utilizando os dados de teste, que não participaram do treinamento.
-
-Para isso, foi utilizado o método `predict()` para gerar as previsões e as métricas disponibilizadas pelo módulo `sklearn.metrics`.
+A avaliação foi realizada utilizando os dados de teste, que não participaram do treinamento. Para isso, foi utilizado o método `predict()` para gerar as previsões e as métricas disponibilizadas pelo módulo `sklearn.metrics`.
 
 As métricas utilizadas foram:
 
@@ -99,13 +97,9 @@ A matriz demonstra que:
 | Macro avg | 0.94 | 0.94 | 0.94 | 114 |
 | Weighted avg | 0.95 | 0.95 | 0.95 | 114 |
 
-O relatório apresenta resultados satisfatórios para ambas as classes. Entretanto, merece destaque o Recall de 0.93 para a classe `malignant`, indicando que aproximadamente 93% dos casos malignos presentes no conjunto de teste foram identificados corretamente.
-
-Em problemas relacionados à classificação de tumores, é especialmente importante acompanhar os casos malignos classificados incorretamente como benignos.
+O relatório apresenta resultados satisfatórios para ambas as classes. Entretanto, merece destaque o **Recall** de 0.93 para a classe `malignant`, indicando que aproximadamente 93% dos casos malignos presentes no conjunto de teste foram identificados corretamente. Em problemas relacionados à classificação de tumores, é especialmente importante acompanhar os casos malignos classificados incorretamente como benignos.
 
 > Esses resultados são experimentais e não representam uma validação clínica do modelo.
-
-Para manter a separação de responsabilidades, o treinamento e a avaliação foram implementados em um módulo próprio.
 
 A função `train_model()` é responsável pela criação e pelo treinamento do modelo, enquanto `evaluate_model()` realiza as previsões e calcula as métricas.
 
@@ -122,13 +116,11 @@ O arquivo `main.py` atua como ponto de entrada e orquestra as etapas:
 
 ## Conclusão
 
-O primeiro treinamento foi concluído com sucesso, estabelecendo um baseline de **94,74% de Accuracy** utilizando o algoritmo Random Forest.
-
-Esse resultado representa uma referência inicial para futuras experimentações, permitindo comparar diferentes configurações de hiperparâmetros e outros algoritmos de classificação.
+O primeiro treinamento foi concluído com sucesso, estabelecendo um baseline de **94,74% de Accuracy** utilizando o algoritmo **Random Forest.** Esse resultado representa uma referência inicial para futuras experimentações, permitindo comparar diferentes configurações de hiperparâmetros e outros algoritmos de classificação.
 
 Como próxima etapa, será implementada a persistência do modelo treinado, permitindo armazená-lo e recuperá-lo posteriormente sem a necessidade de executar novamente o treinamento.
 
-Após essa etapa, será realizada a integração com o **MLflow Tracking**, possibilitando registrar parâmetros, métricas e artefatos de cada execução, acompanhando a evolução dos experimentos ao longo do projeto.
+> Após essa etapa, será realizada a integração com o **MLflow Tracking**, possibilitando registrar parâmetros, métricas e artefatos de cada execução, acompanhando a evolução dos experimentos ao longo do projeto.
 
 Para verificar os códigos completos, acesse o repositório:
 

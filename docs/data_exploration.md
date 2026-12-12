@@ -9,9 +9,9 @@ Documentações de referência:
 - [UCI Machine Learning Repository – Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic)
 - [Scikit-learn – load_breast_cancer()](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_breast_cancer.html)
 
-Neste projeto, utilizamos a versão disponibilizada pelo Scikit-learn, por meio da função `load_breast_cancer()`. O dataset será utilizado para desenvolver um pipeline de Machine Learning voltado à classificação de tumores em malignos ou benignos.
+Neste projeto, utilizamos a versão disponibilizada pelo **Scikit-learn**, por meio da função `load_breast_cancer()`. O dataset será utilizado para desenvolver um pipeline de Machine Learning voltado à classificação de tumores em malignos ou benignos.
 
-A proposta é utilizar esse problema para explorar as etapas de um fluxo MLOps, desde o carregamento e preparação dos dados até o treinamento, avaliação, rastreamento de experimentos e disponibilização do modelo por meio de uma API.
+> A proposta é utilizar esse problema para explorar as etapas de um fluxo **MLOps**, desde o carregamento e preparação dos dados até o treinamento, avaliação, rastreamento de experimentos e disponibilização do modelo por meio de uma **API.**
 
 
 ![Fluxo](images/Preparação%20e%20Análise%20de%20Dados%20para%20Machine%20Learning.png)

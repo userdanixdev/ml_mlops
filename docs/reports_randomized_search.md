@@ -40,14 +40,14 @@ weighted avg   0.956073  0.956140  0.956027  114.00000
 ```
 ## Integração com o fluxo MLOps
 
-O `RandomizedSearchCV` representa uma etapa importante na evolução dos modelos desenvolvidos neste projeto.
+O **`RandomizedSearchCV`** representa uma etapa importante na evolução dos modelos desenvolvidos neste projeto.
 
 Os artefatos gerados serão utilizados nas etapas seguintes:
 
 - Comparação dos modelos baseline e otimizados.
-- Registro de parâmetros, métricas e artefatos no MLflow Tracking.
+- Registro de parâmetros, métricas e artefatos no **MLflow Tracking.**
 - Seleção do modelo candidato para registro.
-- Versionamento do modelo no MLflow Model Registry.
+- Versionamento do modelo no **MLflow Model Registry.**
 - Preparação do modelo para disponibilização por meio de uma API.
 
 > Assim, a otimização passa a fazer parte de um fluxo estruturado, no qual treinamento, avaliação, persistência e documentação são tratados de maneira organizada e reproduzível.

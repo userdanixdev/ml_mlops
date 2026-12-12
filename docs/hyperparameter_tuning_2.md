@@ -1,10 +1,8 @@
 # HalvingGridSearchCV
 
-O `HalvingGridSearchCV` é uma técnica de otimização de hiperparâmetros disponibilizada pelo Scikit-learn, baseada no algoritmo **Successive Halving (Eliminação Sucessiva)**.
+O **`HalvingGridSearchCV`** é uma técnica de otimização de hiperparâmetros disponibilizada pelo Scikit-learn, baseada no algoritmo **Successive Halving (Eliminação Sucessiva)**. Seu objetivo é encontrar uma combinação de hiperparâmetros que proporcione o melhor desempenho ao modelo, utilizando os recursos computacionais de maneira progressiva.
 
-Seu objetivo é encontrar uma combinação de hiperparâmetros que proporcione o melhor desempenho ao modelo, utilizando os recursos computacionais de maneira progressiva.
-
-Diferentemente do `RandomizedSearchCV`, que seleciona aleatoriamente uma quantidade determinada de combinações de hiperparâmetros, o `HalvingGridSearchCV` avalia inicialmente todas as combinações definidas no espaço de busca e elimina progressivamente aquelas que apresentam resultados inferiores.
+Diferentemente do **`RandomizedSearchCV`**, que seleciona aleatoriamente uma quantidade determinada de combinações de hiperparâmetros, o **`HalvingGridSearchCV`** avalia inicialmente todas as combinações definidas no espaço de busca e elimina progressivamente aquelas que apresentam resultados inferiores.
 
 **Os candidatos com melhor desempenho avançam para as próximas iterações, recebendo mais recursos computacionais até a seleção da melhor configuração encontrada.**
 
@@ -16,7 +14,7 @@ O processo de otimização acontece em etapas:
 4. **Aumento de recursos:** os candidatos selecionados recebem mais recursos na próxima iteração.
 5. **Seleção final:** o processo continua até identificar a melhor combinação de hiperparâmetros.
 
-Considerando uma busca com 27 combinações e `factor=3`, o processo poderia ocorrer da seguinte maneira:
+> Considerando uma busca com 27 combinações e `factor=3`, o processo poderia ocorrer da seguinte maneira:
 
 | Iteração | Combinações avaliadas | Recursos por candidato |
 |---|---:|---|
@@ -42,9 +40,9 @@ Considerando uma busca com 27 combinações e `factor=3`, o processo poderia oco
 | `n_jobs` | Define a quantidade de processos paralelos utilizados. |
 | `refit` | Quando habilitado, treina novamente o melhor modelo utilizando todo o conjunto de treinamento. |
 
-## Resultados da otimização
+## **Resultados da otimização**
 
-Após a execução da busca, o objeto `HalvingGridSearchCV` disponibiliza atributos importantes para análise:
+Após a execução da busca, o objeto **`HalvingGridSearchCV`** disponibiliza atributos importantes para análise:
 
 - `best_params_`: retorna a melhor combinação de hiperparâmetros encontrada.
 - `best_score_`: retorna a melhor pontuação média obtida na validação cruzada durante a última iteração.
@@ -58,7 +56,7 @@ Após a execução da busca, o objeto `HalvingGridSearchCV` disponibiliza atribu
 
 ## Aplicação no projeto
 
-Neste projeto, o `HalvingGridSearchCV` será utilizado como uma segunda estratégia de otimização do modelo **Random Forest**, complementando a busca realizada anteriormente com `RandomizedSearchCV`.
+Neste projeto, o **`HalvingGridSearchCV`** será utilizado como uma segunda estratégia de otimização do modelo **Random Forest**, complementando a busca realizada anteriormente com **`RandomizedSearchCV`.**
 
 Ambas as técnicas utilizarão o dataset `Breast Cancer Wisconsin` e os dados de treinamento previamente preparados. O objetivo é avaliar qual estratégia consegue encontrar a configuração de hiperparâmetros com melhor desempenho para o problema de classificação.
 
@@ -77,11 +75,11 @@ Após a comparação, o melhor modelo poderá seguir para as próximas etapas do
 
 ## Considerações
 
-O `HalvingGridSearchCV` permite otimizar o processo de busca por meio da eliminação progressiva de candidatos com desempenho inferior, reduzindo o investimento computacional em combinações menos promissoras.
+O **`HalvingGridSearchCV`** permite otimizar o processo de busca por meio da eliminação progressiva de candidatos com desempenho inferior, reduzindo o investimento computacional em combinações menos promissoras.
 
 Entretanto, como a eliminação acontece nas primeiras iterações, uma combinação potencialmente boa pode ser descartada prematuramente. Por isso, é importante configurar adequadamente os recursos iniciais e o fator de eliminação.
 
-**Observação:** no Scikit-learn, o `HalvingGridSearchCV` ainda é considerado um recurso experimental. Sua utilização exige habilitação explícita por meio do módulo `sklearn.experimental`.
+> **Observação:** no Scikit-learn, o `HalvingGridSearchCV` ainda é considerado um recurso experimental. Sua utilização exige habilitação explícita por meio do módulo `sklearn.experimental`.
 
 ## Referências
 

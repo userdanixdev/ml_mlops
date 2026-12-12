@@ -57,5 +57,5 @@ Foram registrados dois erros de classificação:
 
 O modelo Logistic Regression apresentou um desempenho inicial satisfatório, alcançando 98,25% de acurácia e F1-score de 0.98 para a classe `malignant`.
 
-Os resultados demonstram boa capacidade de classificação neste conjunto de teste. Entretanto, houve um caso maligno classificado incorretamente como benigno, o que merece atenção na análise das métricas.
+> Os resultados demonstram boa capacidade de classificação neste conjunto de teste. Entretanto, houve um caso maligno classificado incorretamente como benigno, o que merece atenção na análise das métricas.
 

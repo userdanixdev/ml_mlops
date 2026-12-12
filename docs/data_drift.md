@@ -1,16 +1,16 @@
 # Monitoramento de Data Drift
 
-O monitoramento de Data Drift é uma etapa importante do ciclo de vida de Machine Learning, pois permite identificar mudanças nas distribuições dos dados utilizados pelo modelo ao longo do tempo.
+O monitoramento de **Data Drift** é uma etapa importante do ciclo de vida de **Machine Learning**, pois permite identificar mudanças nas distribuições dos dados utilizados pelo modelo ao longo do tempo.
 
 Durante a operação de um modelo, os dados recebidos podem apresentar características diferentes daquelas observadas durante o treinamento. Essas alterações podem estar relacionadas a mudanças no comportamento dos dados, características da população, processos de coleta ou outras condições que influenciam sua distribuição.
 
-Neste projeto, foi implementado um mecanismo de monitoramento de Data Drift utilizando **Python, Pandas e SciPy**, com o objetivo de comparar os dados de referência utilizados no treinamento com um conjunto de dados simulados, identificando alterações estatisticamente significativas nas distribuições das features.
+> Neste projeto, foi implementado um mecanismo de monitoramento de **Data Drift** utilizando **Python, Pandas e SciPy**, com o objetivo de comparar os dados de referência utilizados no treinamento com um conjunto de dados simulados, identificando alterações estatisticamente significativas nas distribuições das features.
 
 ## Dados de referência
 
-Os dados de referência são obtidos a partir do dataset Breast Cancer Wisconsin, utilizando o processo de carregamento, separação entre features e target e divisão dos dados em treinamento e teste, previamente implementado no pipeline do projeto.
+Os dados de referência são obtidos a partir do dataset **Breast Cancer Wisconsin**, utilizando o processo de carregamento, separação entre features e target e divisão dos dados em treinamento e teste, previamente implementado no pipeline do projeto.
 
-Para o monitoramento, são utilizados os dados de treinamento (`X_train`), que representam a referência das distribuições observadas durante a preparação do modelo.
+Para o monitoramento, são utilizados os dados de treinamento **(`X_train`)**, que representam a referência das distribuições observadas durante a preparação do modelo.
 
 O conjunto de referência possui:
 
@@ -24,7 +24,7 @@ O conjunto de referência possui:
 
 Para validar o mecanismo de detecção, foi implementada uma simulação artificial de **Data Drift.**
 
-A simulação utiliza os dados de referência como base, criando uma cópia do conjunto de dados e aplicando alterações em determinadas features, enquanto as demais permanecem inalteradas.
+> A simulação utiliza os dados de referência como base, criando uma cópia do conjunto de dados e aplicando alterações em determinadas features, enquanto as demais permanecem inalteradas.
 
 Foram introduzidas alterações nas seguintes variáveis:
 
@@ -44,7 +44,7 @@ Foram introduzidas alterações nas seguintes variáveis:
 
 A identificação de alterações nas distribuições é realizada utilizando o teste estatístico **Kolmogorov-Smirnov (KS)**, disponibilizado pela biblioteca **SciPy** através da função `ks_2samp`.
 
-O teste compara as distribuições de duas amostras independentes, permitindo avaliar se existem evidências estatísticas de diferenças entre elas.
+> O teste compara as distribuições de duas amostras independentes, permitindo avaliar se existem evidências estatísticas de diferenças entre elas.
 
 O mecanismo de detecção está implementado no módulo `detect_data_drift.py`.
 
@@ -72,7 +72,7 @@ Os resultados são armazenados em um dicionário contendo três informações:
 
 - `statistic`: estatística KS, que representa a distância máxima entre as distribuições acumuladas das duas amostras;
 - `p_value`: valor de significância estatística obtido pelo teste;
-- `drift_detected`: indicador booleano que classifica a feature como apresentando evidência estatística de Data Drift quando o p-value é inferior a 0.05.
+- `drift_detected`: indicador booleano que classifica a feature como apresentando evidência estatística de **Data Drift** quando o p-value é inferior a 0.05.
 
 Foi adotado o nível de significância de 0.05.
 
@@ -81,7 +81,7 @@ Foi adotado o nível de significância de 0.05.
 | p-value < 0.05 | Evidência estatística de diferença entre as distribuições |
 | p-value >= 0.05 | Não foram encontradas evidências estatísticas suficientes de diferença entre as distribuições |
 
-O resultado do teste não determina, isoladamente, que o modelo perdeu desempenho. A identificação de Data Drift indica uma mudança na distribuição dos dados, que pode exigir investigação ou análises adicionais.
+O resultado do teste não determina, isoladamente, que o modelo perdeu desempenho. A identificação de **Data Drift** indica uma mudança na distribuição dos dados, que pode exigir investigação ou análises adicionais.
 
 ![hitmap](images/drift_heatmap.png)
 
@@ -101,9 +101,9 @@ As três variáveis identificadas correspondem às features que tiveram alteraç
 
 A implementação inicial do monitoramento de **Data Drift** permite comparar as distribuições dos dados de referência com dados simulados, utilizando o teste **Kolmogorov-Smirnov** para identificar alterações estatisticamente significativas.
 
-Entretanto, a identificação de Data Drift não implica necessariamente degradação do desempenho do modelo. Mudanças nas distribuições devem ser investigadas considerando o contexto dos dados e, quando possível, associadas à avaliação das métricas de desempenho do modelo.
+Entretanto, a identificação de **Data Drift** não implica necessariamente degradação do desempenho do modelo. Mudanças nas distribuições devem ser investigadas considerando o contexto dos dados e, quando possível, associadas à avaliação das métricas de desempenho do modelo.
 
-Como próximos aprimoramentos desta etapa, serão desenvolvidas visualizações interativas para comparação das distribuições, facilitando a interpretação das discrepâncias identificadas e a análise dos resultados do monitoramento.
+> Como próximos aprimoramentos desta etapa, serão desenvolvidas visualizações interativas para comparação das distribuições, facilitando a interpretação das discrepâncias identificadas e a análise dos resultados do monitoramento.
 
 Confira a documentação técnica completa aqui:
 
