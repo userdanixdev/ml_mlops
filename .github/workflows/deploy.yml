@@ -74,7 +74,8 @@ jobs:
                 branch: mlops
                 name: mlops-site
                 path: site/mlops
-                github_token: ${{ secrets.GITHUB_TOKEN }}          
+                github_token: ${{ secrets.GITHUB_TOKEN }}      
+                if_no_artifact_found: fail
 
   deploy:
     environment:
