@@ -73,6 +73,7 @@ jobs:
                 path: site/mlops
                 github_token: ${{ secrets.GITHUB_TOKEN }}      
                 if_no_artifact_found: fail
+                
       - name: Upload do site completo
         uses: actions/upload-pages-artifact@v3
         with:
