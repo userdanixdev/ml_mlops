@@ -66,9 +66,9 @@ jobs:
       - name: Baixar documentação MLOps
         uses: dawidd6/action-download-artifact@v6
         with:
-                workflow: deploy-mlops.yml
+                workflow: deploy_cancer.yml
                 workflow_conclusion: success
-                branch: mlops
+                branch: project_mlops
                 name: mlops-site
                 path: site/mlops
                 github_token: ${{ secrets.GITHUB_TOKEN }}      
