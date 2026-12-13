@@ -319,3 +319,4 @@ poetry run uvicorn mlops.api.main:app \
 
 - GitHub: [@userdanixdev](https://github.com/userdanixdev)
 - Repositório: [ml_mlops](https://github.com/userdanixdev/ml_mlops)
+- Github Pages: [ml_mlops](https://userdanixdev.github.io/ml_mlops/mlops/)
