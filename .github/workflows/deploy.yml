@@ -62,10 +62,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           if_no_artifact_found: fail
 
-      - name: Upload do site completo
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
+
       - name: Baixar documentação MLOps
         uses: dawidd6/action-download-artifact@v6
         with:
@@ -76,6 +73,10 @@ jobs:
                 path: site/mlops
                 github_token: ${{ secrets.GITHUB_TOKEN }}      
                 if_no_artifact_found: fail
+      - name: Upload do site completo
+        uses: actions/upload-pages-artifact@v3
+        with:
+              path: site
 
   deploy:
     environment:
