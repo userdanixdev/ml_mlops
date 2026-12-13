@@ -66,6 +66,15 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      - name: Baixar documentação MLOps
+        uses: dawidd6/action-download-artifact@v6
+        with:
+                workflow: deploy-mlops.yml
+                workflow_conclusion: success
+                branch: mlops
+                name: mlops-site
+                path: site/mlops
+                github_token: ${{ secrets.GITHUB_TOKEN }}          
 
   deploy:
     environment:
