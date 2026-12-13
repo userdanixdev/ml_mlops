@@ -34,4 +34,4 @@ jobs:
         with:
           name: moon-dataset-site
           path: site/
-          retention-days: 8
+          retention-days: 7
